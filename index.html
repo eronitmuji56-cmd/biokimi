@@ -1,553 +1,94 @@
-<!DOCTYPE html>
-<html lang="sq">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biokimia e Mjekësisë (A. Osmani) — Platformë e Detajuar Përsëritjeje</title>
-    <style>
-        :root {
-            --primary: #0f3d68;
-            --primary-light: #1d5fa3;
-            --accent: #0d9488;
-            --accent-light: #ccfbf1;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #475569;
-            --border: #cbd5e1;
-            --success: #16a34a;
-            --warning: #d97706;
-            --danger: #dc2626;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); line-height: 1.65; padding-bottom: 60px; }
-
-        header {
-            background: linear-gradient(135deg, var(--primary), #1e40af);
-            color: white;
-            padding: 28px 20px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(15, 61, 104, 0.2);
-        }
-        header h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; }
-        header p { font-size: 0.95rem; opacity: 0.9; margin-top: 4px; }
-
-        .container { max-width: 1050px; margin: 22px auto; padding: 0 16px; }
-
-        /* Navigation Days */
-        .days-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        .day-card-btn {
-            background: var(--card);
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 8px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s ease;
-        }
-        .day-card-btn strong { display: block; font-size: 0.95rem; color: var(--primary); }
-        .day-card-btn span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
-        .day-card-btn small { display: inline-block; margin-top: 5px; font-size: 0.7rem; background: #e2e8f0; padding: 2px 7px; border-radius: 10px; color: var(--text); font-weight: 600; }
-        .day-card-btn.active {
-            background: var(--primary);
-            border-color: var(--primary);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(15, 61, 104, 0.25);
-        }
-        .day-card-btn.active strong { color: #ffffff; }
-        .day-card-btn.active span { color: #cbd5e1; }
-        .day-card-btn.active small { background: var(--accent); color: white; }
-
-        /* Stats & Search Bar */
-        .toolbar {
-            background: var(--card);
-            padding: 16px;
-            border-radius: 12px;
-            margin-bottom: 18px;
-            border: 1px solid var(--border);
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .progress-info { flex: 1; min-width: 240px; }
-        .progress-top { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
-        .bar-bg { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-        .bar-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.35s ease; }
-
-        .search-box {
-            padding: 10px 14px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.9rem;
-            min-width: 240px;
-        }
-
-        /* Tabs */
-        .mode-tabs {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-        .tab-btn {
-            padding: 12px 10px;
-            border: 1px solid var(--border);
-            background: var(--card);
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 0.88rem;
-            cursor: pointer;
-            transition: 0.2s;
-            color: var(--text);
-        }
-        .tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
-
-        /* Subtopic Filter Pills */
-        .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-        .pill {
-            padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border);
-            background: white; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--muted);
-        }
-        .pill.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-        /* Flashcard 3D */
-        .fc-wrapper { perspective: 1200px; height: 350px; margin-bottom: 16px; cursor: pointer; }
-        .fc-inner {
-            width: 100%; height: 100%; position: relative;
-            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
-            transform-style: preserve-3d;
-        }
-        .fc-inner.flipped { transform: rotateY(180deg); }
-        .fc-face {
-            position: absolute; width: 100%; height: 100%;
-            backface-visibility: hidden;
-            background: var(--card);
-            border-radius: 16px;
-            padding: 35px 30px;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center;
-            border: 1px solid var(--border);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
-            overflow-y: auto;
-        }
-        .fc-back { transform: rotateY(180deg); background: #f8fafc; border: 2px solid var(--accent); }
-        .fc-badge {
-            position: absolute; top: 16px; left: 20px;
-            background: #e0f2fe; color: var(--primary);
-            padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;
-        }
-        .fc-status-dot {
-            position: absolute; top: 18px; right: 20px;
-            font-size: 0.78rem; font-weight: 700;
-        }
-        .fc-q-text { font-size: 1.25rem; font-weight: 700; color: var(--text); max-width: 780px; }
-        .fc-a-text { font-size: 1.05rem; color: #1e293b; max-width: 800px; line-height: 1.7; }
-        .fc-footer-hint { position: absolute; bottom: 14px; font-size: 0.78rem; color: var(--muted); }
-
-        .controls-row {
-            display: grid;
-            grid-template-columns: 1fr 1.3fr 1.3fr 1fr;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        .btn {
-            padding: 13px 14px; border: none; border-radius: 10px;
-            font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s;
-        }
-        .btn-nav { background: var(--primary); color: white; }
-        .btn-hard { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
-        .btn-easy { background: var(--success); color: white; }
-        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
-
-        /* Deck List View */
-        .deck-item {
-            background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-            padding: 15px 18px; margin-bottom: 10px;
-        }
-        .deck-item-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.78rem; color: var(--primary); font-weight: 700; }
-        .deck-q { font-weight: 700; margin-bottom: 6px; color: var(--text); }
-        .deck-a { font-size: 0.93rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; }
-
-        /* Clinical Examples & Summary Tables */
-        .clinical-card {
-            background: var(--card); border-radius: 12px; padding: 22px;
-            margin-bottom: 16px; border-left: 5px solid var(--primary);
-            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
-        }
-        .clinical-card.alert { border-left-color: var(--danger); }
-        .clinical-card.mech { border-left-color: var(--accent); }
-        .c-tag {
-            display: inline-block; font-size: 0.75rem; font-weight: 800;
-            text-transform: uppercase; padding: 3px 9px; border-radius: 6px;
-            background: #e0f2fe; color: var(--primary); margin-bottom: 8px;
-        }
-        .clinical-card h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--text); }
-        .clinical-card p, .clinical-card ul { font-size: 0.95rem; color: #334155; }
-        .clinical-card ul { padding-left: 20px; margin-top: 6px; }
-        .clinical-card li { margin-bottom: 4px; }
-
-        table.bio-table {
-            width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem;
-        }
-        table.bio-table th, table.bio-table td {
-            border: 1px solid var(--border); padding: 10px; text-align: left;
-        }
-        table.bio-table th { background: #f1f5f9; color: var(--primary); font-weight: 700; }
-
-        /* Quiz */
-        .quiz-card {
-            background: var(--card); padding: 22px; border-radius: 12px;
-            margin-bottom: 16px; border: 1px solid var(--border);
-        }
-        .quiz-opt {
-            display: block; width: 100%; text-align: left; padding: 12px 15px;
-            margin: 8px 0; border: 2px solid var(--border); border-radius: 8px;
-            background: white; cursor: pointer; font-size: 0.94rem; font-weight: 500;
-        }
-        .quiz-opt:hover:not(:disabled) { border-color: var(--primary-light); background: #f8fafc; }
-        .quiz-opt.correct { background: #dcfce7; border-color: var(--success); color: #14532d; font-weight: 700; }
-        .quiz-opt.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
-        .quiz-rationale {
-            margin-top: 12px; padding: 12px; background: #f8fafc;
-            border-left: 4px solid var(--accent); font-size: 0.9rem; display: none;
-        }
-
-        /* Export Panel */
-        .export-panel {
-            margin-top: 30px; background: var(--card); padding: 20px;
-            border-radius: 12px; border: 2px dashed var(--primary-light);
-            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px;
-        }
-        .btn-quizlet { background: #4255ff; color: white; }
-        .btn-reset { background: #e2e8f0; color: var(--text); }
-
-        .hidden { display: none; }
-        @media (max-width: 768px) {
-            .days-grid { grid-template-columns: repeat(2, 1fr); }
-            .mode-tabs { grid-template-columns: repeat(2, 1fr); }
-            .controls-row { grid-template-columns: 1fr 1fr; }
-            .fc-wrapper { height: 400px; }
-        }
-    </style>
-</head>
-<body>
-
-<header>
-    <h1>Biokimia e Mjekësisë — Përgatitje e Avancuar për Provim</h1>
-    <p>Bazuar në tekstin e Prof. dr. Abdyl R. Osmani (Universiteti i Prishtinës) • 180+ Kartela, Mekanizma & Klinikë</p>
-</header>
-
-<div class="container">
-    <!-- 5 Days Selector -->
-    <div class="days-grid" id="days-nav"></div>
-
-    <!-- Progress & Search -->
-    <div class="toolbar">
-        <div class="progress-info">
-            <div class="progress-top">
-                <span id="current-day-heading">Dita 1</span>
-                <span id="mastery-counter">0 / 0 të përvetësuara</span>
-            </div>
-            <div class="bar-bg"><div class="bar-fill" id="mastery-bar"></div></div>
-        </div>
-        <input type="text" id="search-input" class="search-box" placeholder="🔍 Kërko enzimë, koenzimë, sëmundje..." oninput="handleSearch()">
-    </div>
-
-    <!-- Mode Tabs -->
-    <div class="mode-tabs">
-        <button class="tab-btn active" onclick="setMode('flashcards')">🗂️ Flashcards Interaktive</button>
-        <button class="tab-btn" onclick="setMode('list')">📑 Lista e Plotë (Lexim)</button>
-        <button class="tab-btn" onclick="setMode('clinical')">🩺 Mekanizma & Klinikë</button>
-        <button class="tab-btn" onclick="setMode('quiz')">✍️ Test Provimi (Kuiz)</button>
-    </div>
-
-    <!-- Subtopic Filters -->
-    <div class="filter-pills" id="subtopic-pills"></div>
-
-    <!-- VIEW 1: FLASHCARDS -->
-    <div id="view-flashcards">
-        <div class="fc-wrapper" onclick="flipCard()">
-            <div class="fc-inner" id="fc-inner">
-                <div class="fc-face fc-front">
-                    <span class="fc-badge" id="fc-tag">Nënkapitulli</span>
-                    <span class="fc-status-dot" id="fc-status"></span>
-                    <div class="fc-q-text" id="fc-question">Duke ngarkuar...</div>
-                    <span class="fc-footer-hint">Kliko kartelën ose shtyp [Space] për përgjigjen</span>
-                </div>
-                <div class="fc-face fc-back">
-                    <span class="fc-badge">Përgjigjja e Detajuar</span>
-                    <div class="fc-a-text" id="fc-answer"></div>
-                    <span class="fc-footer-hint">Shigjetat [←] [→] për navigim</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="controls-row">
-            <button class="btn btn-nav" onclick="stepCard(-1)">← E mëparshmja</button>
-            <button class="btn btn-hard" onclick="markCard('review')">↻ Përsërite përsëri</button>
-            <button class="btn btn-easy" onclick="markCard('known')">✓ E zotëroj (Ruaj)</button>
-            <button class="btn btn-nav" onclick="stepCard(1)">Tjetra →</button>
-        </div>
-    </div>
-
-    <!-- VIEW 2: LIST VIEW -->
-    <div id="view-list" class="hidden"></div>
-
-    <!-- VIEW 3: CLINICAL & MECHANISMS -->
-    <div id="view-clinical" class="hidden"></div>
-
-    <!-- VIEW 4: QUIZ -->
-    <div id="view-quiz" class="hidden"></div>
-
-    <!-- EXPORT & TOOLS -->
-    <div class="export-panel">
-        <div>
-            <strong>Eksport direkt në Quizlet ose Anki</strong>
-            <p style="font-size: 0.85rem; color: var(--muted);">Kopjon të gjitha kartelat e ditës së zgjedhur në formatin <code>Pyetje [Tab] Përgjigje</code>.</p>
-            <span id="export-msg" style="font-size: 0.85rem; color: var(--success); font-weight: 700;"></span>
-        </div>
-        <div style="display: flex; gap: 10px;">
-            <button class="btn btn-quizlet" onclick="copyForQuizlet()">📋 Kopjo për Quizlet</button>
-            <button class="btn btn-reset" onclick="resetProgress()">↺ Fshij Progresin</button>
-        </div>
-    </div>
-</div>
-
-<script src="data.js"></script>
+<!doctype html>
+<html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biokimia mjekësore – përsëritje 5-ditore</title>
+<style>
+:root{--bg:#eef2f6;--sf:#fff;--ink:#14213d;--mut:#5b6b82;--ac:#0e7c86;--acs:#d9f0f1;--ok:#1b8a4b;--no:#c2403a;--ln:#d3dce6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-t=l]){--bg:#0f1a2b;--sf:#172640;--ink:#e8eef7;--mut:#9fb0c8;--ac:#4fc3cc;--acs:#173c4a;--ok:#4cc58a;--no:#ef7a73;--ln:#2b3d5c;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:820px;margin:0 auto;padding:16px 16px 60px}
+h1{font:700 1.5rem/1.2 Georgia,'Iowan Old Style',serif;margin:8px 0 2px}.sub{color:var(--mut);margin:0 0 14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+button,select,input{font:inherit;color:inherit}
+nav button,.b{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:8px 14px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.p{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.day{display:flex;gap:12px;align-items:flex-start}.day input{width:22px;height:22px;margin-top:4px;accent-color:var(--ac)}
+.day h3{margin:0;font:700 1.05rem Georgia,serif}.tip{color:var(--mut);font-size:.92rem;margin:4px 0 8px}
+.go{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.bar{height:6px;background:var(--ln);border-radius:3px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.card{background:var(--sf);border:1px solid var(--ln);border-left:6px solid var(--ac);border-radius:10px;min-height:280px;padding:22px 22px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.card .t{font:600 1.35rem/1.35 Georgia,'Iowan Old Style',serif}.card .h{color:var(--mut);font-size:.85rem;margin-top:14px}
+.card ul{margin:0;padding-left:20px}.card li{margin:5px 0}.chip{font-size:.8rem;color:var(--mut);margin-bottom:8px}
+.act{display:flex;gap:8px;margin-top:10px}.act button{flex:1;padding:12px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);cursor:pointer;font-weight:600}
+.act .y{color:var(--ok)}.act .n{color:var(--no)}
+.opt{display:block;width:100%;text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--sf))}.opt.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 16%,var(--sf))}
+.q{font:600 1.05rem/1.5 Georgia,serif;margin:6px 0 10px}
+details{background:var(--sf);border:1px solid var(--ln);border-radius:8px;margin:6px 0;padding:8px 12px}summary{cursor:pointer;font-weight:600}
+details ul{margin:8px 0 2px;padding-left:20px}
+input[type=search],select{padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--sf)}input[type=search]{flex:1;min-width:160px}
+.sm{color:var(--mut);font-size:.9rem}
+</style></head><body><div class="w">
+<h1>Biokimia mjekësore – përsëritje 5-ditore</h1>
+<p class="sub">Enzimat, karbohidratet, lipidet, proteinat · bazuar te libri i Abdyl R. Osmanit</p>
+<nav role="tablist"><button data-v="plan">Plani</button><button data-v="cards">Kartela</button><button data-v="quiz">Kuiz</button><button data-v="ref">Kërko / reaksione</button></nav>
+<main id="m"></main></div>
 <script>
-let state = {
-    day: 0,
-    mode: 'flashcards',
-    tag: 'Të gjitha',
-    search: '',
-    cardIdx: 0,
-    progress: JSON.parse(localStorage.getItem('osmani_biokimi_v2') || '{}')
-};
-
-function getFilteredCards() {
-    const cards = BIOKIMIA_DATA[state.day].cards;
-    return cards.filter((c, originalIdx) => {
-        c._origIdx = originalIdx;
-        const matchTag = state.tag === 'Të gjitha' || c.tag === state.tag;
-        const q = state.search.toLowerCase();
-        const matchSearch = !q || c.q.toLowerCase().includes(q) || c.a.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q);
-        return matchTag && matchSearch;
-    });
-}
-
-function renderDaysNav() {
-    const nav = document.getElementById('days-nav');
-    nav.innerHTML = BIOKIMIA_DATA.map((d, i) => `
-        <button class="day-card-btn ${i === state.day ? 'active' : ''}" onclick="selectDay(${i})">
-            <strong>Dita ${i + 1}</strong>
-            <span>${d.shortTitle}</span>
-            <small>${d.cards.length} kartela</small>
-        </button>
-    `).join('');
-}
-
-function renderPills() {
-    const cards = BIOKIMIA_DATA[state.day].cards;
-    const tags = ['Të gjitha', ...new Set(cards.map(c => c.tag))];
-    const container = document.getElementById('subtopic-pills');
-    if (state.mode === 'clinical' || state.mode === 'quiz') {
-        container.classList.add('hidden');
-        return;
-    }
-    container.classList.remove('hidden');
-    container.innerHTML = tags.map(t => `
-        <button class="pill ${t === state.tag ? 'active' : ''}" onclick="selectTag('${t}')">${t}</button>
-    `).join('');
-}
-
-function selectDay(idx) {
-    state.day = idx;
-    state.tag = 'Të gjitha';
-    state.cardIdx = 0;
-    renderAll();
-}
-
-function selectTag(tag) {
-    state.tag = tag;
-    state.cardIdx = 0;
-    renderAll();
-}
-
-function setMode(mode) {
-    state.mode = mode;
-    document.querySelectorAll('.tab-btn').forEach((b, i) => {
-        b.classList.toggle('active', ['flashcards', 'list', 'clinical', 'quiz'][i] === mode);
-    });
-    ['flashcards', 'list', 'clinical', 'quiz'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== mode);
-    });
-    renderAll();
-}
-
-function handleSearch() {
-    state.search = document.getElementById('search-input').value;
-    state.cardIdx = 0;
-    renderAll();
-}
-
-function updateProgressUI() {
-    const dayObj = BIOKIMIA_DATA[state.day];
-    document.getElementById('current-day-heading').textContent = dayObj.title;
-    let known = 0;
-    dayObj.cards.forEach((_, idx) => {
-        if (state.progress[`${state.day}-${idx}`] === 'known') known++;
-    });
-    const total = dayObj.cards.length;
-    document.getElementById('mastery-counter').textContent = `${known} / ${total} të përvetësuara (${Math.round((known/total)*100)}%)`;
-    document.getElementById('mastery-bar').style.width = `${(known / total) * 100}%`;
-}
-
-function renderFlashcard() {
-    const list = getFilteredCards();
-    const fcInner = document.getElementById('fc-inner');
-    fcInner.classList.remove('flipped');
-
-    if (list.length === 0) {
-        document.getElementById('fc-tag').textContent = 'Pa rezultate';
-        document.getElementById('fc-question').textContent = 'Nuk u gjet asnjë kartelë me këtë filtër.';
-        document.getElementById('fc-answer').textContent = 'Provo një fjalë tjetër kërkimi.';
-        document.getElementById('fc-status').textContent = '';
-        return;
-    }
-
-    if (state.cardIdx >= list.length) state.cardIdx = 0;
-    const card = list[state.cardIdx];
-    const st = state.progress[`${state.day}-${card._origIdx}`];
-
-    document.getElementById('fc-tag').textContent = `${card.tag} • Kartela ${state.cardIdx + 1} nga ${list.length}`;
-    document.getElementById('fc-question').innerHTML = card.q;
-    document.getElementById('fc-answer').innerHTML = card.a;
-    document.getElementById('fc-status').innerHTML = st === 'known'
-        ? '<span style="color:var(--success)">✓ E zotëruar</span>'
-        : (st === 'review' ? '<span style="color:var(--warning)">↻ Për përsëritje</span>' : '<span style="color:var(--muted)">• E re</span>');
-}
-
-function flipCard() {
-    document.getElementById('fc-inner').classList.toggle('flipped');
-}
-
-function stepCard(dir) {
-    const list = getFilteredCards();
-    if (!list.length) return;
-    state.cardIdx = (state.cardIdx + dir + list.length) % list.length;
-    renderFlashcard();
-}
-
-function markCard(status) {
-    const list = getFilteredCards();
-    if (!list.length) return;
-    const card = list[state.cardIdx];
-    state.progress[`${state.day}-${card._origIdx}`] = status;
-    localStorage.setItem('osmani_biokimi_v2', JSON.stringify(state.progress));
-    updateProgressUI();
-    renderDaysNav();
-    stepCard(1);
-}
-
-function renderListView() {
-    const list = getFilteredCards();
-    const container = document.getElementById('view-list');
-    container.innerHTML = list.map((c, i) => `
-        <div class="deck-item">
-            <div class="deck-item-header">
-                <span>#${i + 1} • ${c.tag}</span>
-                <span>${state.progress[`${state.day}-${c._origIdx}`] === 'known' ? '✓ E mësuar' : ''}</span>
-            </div>
-            <div class="deck-q">${c.q}</div>
-            <div class="deck-a">${c.a}</div>
-        </div>
-    `).join('');
-}
-
-function renderClinicalView() {
-    const items = BIOKIMIA_DATA[state.day].clinical;
-    document.getElementById('view-clinical').innerHTML = items.map(item => `
-        <div class="clinical-card ${item.type || ''}">
-            <span class="c-tag">${item.badge}</span>
-            <h3>${item.title}</h3>
-            <div>${item.content}</div>
-        </div>
-    `).join('');
-}
-
-function renderQuizView() {
-    const questions = BIOKIMIA_DATA[state.day].quiz;
-    document.getElementById('view-quiz').innerHTML = questions.map((q, qIdx) => `
-        <div class="quiz-card">
-            <p style="font-weight:700; margin-bottom:10px; font-size:1.02rem;">${qIdx + 1}. ${q.q}</p>
-            ${q.opts.map((opt, oIdx) => `
-                <button class="quiz-opt" onclick="answerQuiz(this, ${qIdx}, ${oIdx})">${String.fromCharCode(65 + oIdx)}) ${opt}</button>
-            `).join('')}
-            <div class="quiz-rationale" id="rat-${qIdx}"><strong>Shpjegimi Biokimik:</strong> ${q.exp}</div>
-        </div>
-    `).join('');
-}
-
-function answerQuiz(btn, qIdx, oIdx) {
-    const qObj = BIOKIMIA_DATA[state.day].quiz[qIdx];
-    const buttons = btn.parentElement.querySelectorAll('.quiz-opt');
-    buttons.forEach((b, i) => {
-        b.disabled = true;
-        if (i === qObj.ans) b.classList.add('correct');
-        else if (i === oIdx) b.classList.add('wrong');
-    });
-    document.getElementById(`rat-${qIdx}`).style.display = 'block';
-}
-
-function copyForQuizlet() {
-    const cards = BIOKIMIA_DATA[state.day].cards;
-    const stripHtml = (html) => {
-        let tmp = document.createElement("DIV");
-        tmp.innerHTML = html;
-        return tmp.textContent || tmp.innerText || "";
-    };
-    const formatted = cards.map(c => `${stripHtml(c.q)}\t${stripHtml(c.a)}`).join('\n');
-    navigator.clipboard.writeText(formatted).then(() => {
-        const msg = document.getElementById('export-msg');
-        msg.textContent = `✓ U kopjuan ${cards.length} kartela! Shko te Quizlet -> Create -> Import -> Paste.`;
-        setTimeout(() => msg.textContent = '', 6000);
-    });
-}
-
-function resetProgress() {
-    if (confirm('A je i sigurt që dëshiron të fshish progresin e ruajtur?')) {
-        state.progress = {};
-        localStorage.removeItem('osmani_biokimi_v2');
-        renderAll();
-    }
-}
-
-function renderAll() {
-    renderDaysNav();
-    updateProgressUI();
-    renderPills();
-    renderFlashcard();
-    renderListView();
-    renderClinicalView();
-    renderQuizView();
-}
-
-document.addEventListener('keydown', (e) => {
-    if (document.activeElement.tagName === 'INPUT' || state.mode !== 'flashcards') return;
-    if (e.code === 'Space') { e.preventDefault(); flipCard(); }
-    if (e.code === 'ArrowRight') stepCard(1);
-    if (e.code === 'ArrowLeft') stepCard(-1);
-});
-
-renderAll();
-</script>
-</body>
-</html>
+const D=[{"c": 0, "t": "Çfarë janë enzimat (biokatalizatorët)?", "d": "Katalizatorë biologjikë me natyrë proteinike (proteina të thjeshta ose të përbëra) që përshpejtojnë reaksionet biokimike • nuk shkaktojnë reaksione termodinamikisht të pamundura • dalin të pandryshuara nga reaksioni • janë specifike • veprojnë në kushte të buta (37°C, pH afër neutral) • molekula e enzimës së pastër katalizon 10.000–1.000.000 molekula substrati në minutë", "r": false}, {"c": 0, "t": "Kush e kristalizoi enzimën e parë dhe cila ishte ajo?", "d": "Sumner (1926) kristalizoi ureazën → u vërtetua se enzimat janë proteina", "r": true}, {"c": 0, "t": "Apoenzimë, holoenzimë, koenzimë, grup prostetik", "d": "Holoenzima = apoenzimë (pjesa proteinike) + kofaktor (aktiv katalitikisht) • Koenzimë = kofaktor organik i lidhur lirshëm (vepron si kosubstrat) • Grup prostetik = kofaktor i lidhur fort, kovalentisht • Kofaktorë metalikë: Mg²⁺, Zn²⁺, Fe²⁺, Cu²⁺, Mn²⁺, K⁺", "r": false}, {"c": 0, "t": "Qendra aktive e enzimës", "d": "Hapësirë e vogël tre-dimensionale e molekulës ku lidhet substrati dhe kryhet katalizimi: vend lidhës (kontakti) + vend katalitik • formohet nga mbetje aminoacidesh larg njëra-tjetrës në vargun primar që afrohen në strukturën terciare • aminoacidet tipike: Ser, His, Cys, Asp, Glu, Lys", "r": false}, {"c": 0, "t": "Modelet e lidhjes enzimë–substrat", "d": "Fischer: 'çelës–bravë' (qendra aktive e gatshme) • Koshland: 'përshtatje e induktuar' (induced fit) – qendra aktive ndryshon formë kur lidhet substrati", "r": false}, {"c": 0, "t": "Lidhjet kimike mes enzimës dhe substratit", "d": "Jonike (elektrostatike), hidrogjenore, Van der Waals, hidrofobike; rrallë kovalente (në intermediarët e serinproteazave)", "r": false}, {"c": 0, "t": "Ku gjenden enzimat në qelizë (lokalizimi)?", "d": "Citozol: glikoliza, pentozik, sinteza e AY • Mitokondri: Krebs, β-oksidim, ciklin e ureas (pjesërisht), ketogjeneza, zinxhiri respirator • Lizozome: hidrolazat acide • ER: citokrom P450, sinteza e lipideve • Bërthamë: ADN/ARN polimerazat • Ribozome: sinteza e proteinave • Peroksizome: katalaza", "r": false}, {"c": 0, "t": "Koenzimat me natyrë vitaminoze – përmbledhje", "d": "TPP (B1) – dekarboksilim i α-ketoacideve • NAD/NADP (PP, niacina) – dehidrogjenaza • FMN/FAD (B2) – flavoproteina • PLP (B6) – transaminim, dekarboksilim • Biotina (H) – bartja e CO₂ (karboksilim) • KoA (acidi pantotenik) – bartja e grupeve acile • THF (acidi folik) – bartja e njësive C1 • Kobalamina (B12) – izomerizim, metilim • Acidi lipoik – dekarboksilim oksidativ", "r": false}, {"c": 0, "t": "TPP (tiamin-pirofosfati): vitamina dhe roli", "d": "Derivat i vitaminës B1 (tiaminës) • koenzimë e dekarboksilimit oksidativ të piruvatit dhe α-ketoglutaratit (PDH, α-KGDH) dhe e transketolazës (cikli pentozik) • mungesa → beriberi, polineuropati, rritje piruvati/laktati në gjak", "r": true}, {"c": 0, "t": "NAD⁺ dhe NADP⁺: vitamina, reaksioni, roli", "d": "Nga niacina (vit. PP) • NAD⁺ + 2H ⇌ NADH + H⁺ (bart 2e⁻ + 1H⁺) • NAD – katabolizëm (dehidrogjenazat: laktat DH, malat DH, G3P DH, izocitrat DH) → zinxhiri respirator • NADPH – sintezat reduktive (AY, kolesterol), cikli pentozik, glutation reduktaza • redoks-potenciali NAD ≈ –0,32 V • mungesa e PP → pellagra (dermatit, diarre, demencë)", "r": true}, {"c": 0, "t": "FMN dhe FAD", "d": "Derivate të riboflavinës (B2) • flavoproteina • FAD – sukcinat DH, acil-KoA DH, α-KGDH, PDH • FMN – NADH dehidrogjenaza (kompleksi I) • FAD + 2H ⇌ FADH₂ • mungesa B2: keilozë, glositë, dermatit seboroik", "r": true}, {"c": 0, "t": "PLP (piridoksal-fosfati)", "d": "Derivat i vit. B6 (piridoksinës) • koenzima e transaminazave (ALT, AST), dekarboksilazave të aminoacideve, glikogjen fosforilazës, ALA sintazës • në transaminim kalon në PMP (piridoksamin-fosfat) • mungesa: konvulsione, neuropati, anemi sideroblastike (p.sh. nga izoniazidi)", "r": false}, {"c": 0, "t": "Biotina (vit. H) – roli", "d": "Koenzimë e karboksilazave: piruvat karboksilaza (piruvat → oksalacetat), acetil-KoA karboksilaza (→ malonil-KoA), propionil-KoA karboksilaza (→ metilmalonil-KoA) • bart CO₂ me harxhim ATP • avidina e të bardhës së vezës e lidh biotinën → mungesë", "r": true}, {"c": 0, "t": "Koenzima A (KoA-SH)", "d": "Nga acidi pantotenik (B5) • grupi –SH formon lidhje tioestere makroergjike me mbetjet acile: acetil-KoA, sukcinil-KoA, acil-KoA • bart grupe acetile/acile në Krebs, β-oksidim, sintezën e AY, kolesterolit, ketogjenezë", "r": false}, {"c": 0, "t": "THF (acidi tetrahidrofolik)", "d": "Derivat i acidit folik • bart njësi C1 (metil, metilen, formil, formimino) • sinteza e purinave, timidilatit (dTMP), serinë↔glicinë, metioninë • mungesa → anemi megaloblastike • inhibohet nga metotreksati (dihidrofolat reduktaza) dhe sulfonamidet (sinteza e folatit në baktere)", "r": true}, {"c": 0, "t": "Koenzimat e vitaminës B12 (kobalamina)", "d": "5'-deoksiadenozil-kobalamina (metilmalonil-KoA mutaza) dhe metilkobalamina (metionin sintetaza – homocisteinë → metioninë) • mungesa → anemi pernicioze (nevojitet faktori intrinsik i Castle), acidurinë metilmalonike", "r": true}, {"c": 0, "t": "Koenzimat jovitaminore – shembuj", "d": "ATP/GTP/UTP/CTP (bartje grupesh fosfat), UDP-glukoza (glikogjeneza), UDP-glukuronati (konjugim), CDP-koline (fosfolipide), glutationi (peroksidaza, reduktaza), hemi (citokromet, katalaza), koenzima Q (ubikinoni), PAPS (sulfatim), SAM (metilim), ADP", "r": false}, {"c": 0, "t": "UDP-glukoza – roli", "d": "Formohet nga G1P + UTP (UDP-glukoza pirofosforilaza) • dhurues i glukozës në sintezën e glikogjenit • epimerizohet në UDP-galaktozë (sinteza e laktozës) • oksidohet në UDP-glukuronat (konjugim i bilirubinës, hormoneve, barnave)", "r": false}, {"c": 0, "t": "Specifika e enzimave – llojet", "d": "1) Specifika absolute (vetëm një substrat: ureaza, arginaza) • 2) Specifika e grupit (një lloj lidhjeje/grupi: p.sh. tripsina pas Lys/Arg, lipazat – lidhje estere) • 3) Specifika e reaksionit (lloji i reaksionit) • 4) Stereospecifika (L/D-aminoacide, α/β-glikozide)", "r": false}, {"c": 0, "t": "Pse enzimat kanë temperaturë optimale?", "d": "Deri ~40°C shpejtësia rritet (rritet energjia kinetike); mbi 50–60°C proteina denaturohet dhe aktiviteti bie • optimumi në njeriun ~37–40°C • në të ftohtë enzimat inaktivohen kthyeshëm (nuk denaturohen)", "r": false}, {"c": 0, "t": "pH optimal i enzimave të njohura", "d": "Pepsina 1,5–2 • tripsina ~8 • α-amilaza e pështymës ~6,8 • arginaza ~10 • fosfataza alkaline 9–10 • fosfataza acide 4,5–5 • shumica e enzimave 4–8 • pH ndikon në jonizimin e grupeve të qendrës aktive dhe të substratit", "r": false}, {"c": 0, "t": "Si ndikon përqendrimi i enzimës dhe i substratit në shpejtësi?", "d": "[E] ↑ → shpejtësia ↑ në mënyrë lineare (me substrat të tepërt) • [S] ↑ → shpejtësia ↑ hiperbolikisht deri në saturim (Vmax): rend 1 në [S] të ulët, rend 0 në saturim", "r": true}, {"c": 0, "t": "Ekuacioni i Michaelis–Mentenit", "d": "v = Vmax·[S] / (Km + [S]) • E + S ⇌ ES → E + P • Km = (k₋₁ + k₂)/k₁ • supozimi i gjendjes së qëndrueshme (steady state) – [ES] konstante", "r": true}, {"c": 0, "t": "Çfarë është Km dhe çfarë tregon?", "d": "Km = përqendrimi i substratit në të cilin v = ½ Vmax (mol/l) • karakteristikë e enzimës ndaj substratit • Km e vogël = afinitet i lartë • Km e madhe = afinitet i ulët • nuk varet nga [E] • shembull: heksokinaza Km ≈ 10⁻⁴ M (afinitet i lartë), glukokinaza ≈ 10⁻² M", "r": false}, {"c": 0, "t": "Vmax dhe numri i kthimit (kcat)", "d": "Vmax = shpejtësia maksimale kur enzima saturohet me substrat (varet nga [E]) • kcat = Vmax/[E]total = numri i molekulave të substratit që katalizon një molekulë enzimë në sekondë • për shumicën 10²–10⁶ s⁻¹", "r": false}, {"c": 0, "t": "Grafiku i Lineweaver–Burk (të dyfishtë reciprok)", "d": "1/v kundrejt 1/[S] → vijë e drejtë • pikëprerja me boshtin y = 1/Vmax • pikëprerja me boshtin x = –1/Km • pjerrësia = Km/Vmax", "r": true}, {"c": 0, "t": "Reaksionet me dy substrate (A + B)", "d": "Sekuenciale (të renditura ose rastësore): të dy substratet lidhen para lirimit të produktit – ternare, p.sh. shumë NAD/NADP-dehidrogjenaza • Ping-pong (Bi–Bi i zhvendosur): lirohet produkti i parë para lidhjes së substratit të dytë; enzima ndërmjet është e modifikuar (p.sh. transaminazat)", "r": false}, {"c": 0, "t": "Reverzibiliteti i reaksioneve enzimatike", "d": "Enzima katalizon të dyja drejtimet; ekuilibri nuk ndryshon • në qelizë drejtimi varet nga përqendrimet e substrateve/produkteve dhe nga hapat e parevertueshëm (kyç për rregullim)", "r": false}, {"c": 0, "t": "Efektorët e enzimave – llojet", "d": "Aktivatorët (joni metalikë Mg²⁺, Zn²⁺, Cl⁻ për amilazën; koenzimat; zimogjenët e aktivizuar) dhe inhibitorët (ireversibël, reversibël: konkurrues, jokonkurrues, akonkurrues, i përzier) dhe efektorët alosterikë", "r": false}, {"c": 0, "t": "Inhibimi ireversibël – shembuj", "d": "Inhibitori lidhet kovalentisht/fort me enzimën dhe nuk largohet me dializë • DIFP dhe organofosfatet (parathion, sarin) → kolinesteraza/serinproteazat • jodoacetati → grupet –SH • cianidi, CO, azidi → citokrom oksidaza • metalet e rënda (Hg, Pb, As) → –SH • penicilina → transpeptidaza bakteriale • aspirina → COX (aciletim)", "r": true}, {"c": 0, "t": "Inhibimi konkurrues (kompetitiv)", "d": "Inhibitori ngjan strukturalisht me substratin dhe lidhet në qendrën aktive • Km ↑, Vmax i pandryshuar • lehtësohet duke rritur [S] • shembuj: malonati → sukcinat DH; sulfonamidet (kundër PABA); metotreksati (kundër dihidrofolatit); statinat → HMG-KoA reduktaza; etanoli për metanolin (alkool DH); allopurinoli → ksantin oksidaza", "r": true}, {"c": 0, "t": "Inhibimi jokonkurrues (jokompetitiv)", "d": "Inhibitori lidhet jashtë qendrës aktive (në E dhe ES) • Vmax ↓, Km i pandryshuar • nuk lehtësohet me rritjen e [S] • shembuj: metalet e rënda (Hg²⁺, Ag⁺), cianidi te citokrom oksidaza", "r": false}, {"c": 0, "t": "Inhibimi akonkurrues (akompetitiv) dhe i përzier", "d": "Akonkurrues: inhibitori lidhet vetëm me kompleksin ES → Vmax ↓ dhe Km ↓ (vija paralele në Lineweaver–Burk) • I përzier: lidhet me E dhe ES me afinitet të ndryshëm → Vmax ↓ dhe Km ndryshon (↑ ose ↓)", "r": true}, {"c": 0, "t": "Tabela përmbledhëse e inhibimit (Km dhe Vmax)", "d": "Konkurrues: Km ↑, Vmax = • Jokonkurrues: Km =, Vmax ↓ • Akonkurrues: Km ↓, Vmax ↓ • I përzier: Km ↑/↓, Vmax ↓", "r": false}, {"c": 0, "t": "Enzimat alosterike – karakteristikat", "d": "Kanë qendër aktive dhe qendër alosterike (rregulluese) në nënnjësi të ndryshme • oligomere • kinetikë sigmoide (jo hiperbolike) në v–[S] • bashkëpunim (kooperativitet) • efektorët alosterikë (+) ose (–) ndryshojnë konformacionin (R/T) • modele: simetrik (Monod–Wyman–Changeux) dhe sekuencial (Koshland–Némethy–Filmer) • shembuj: PFK-1, ATC-aza, acetil-KoA karboksilaza, izocitrat DH, glikogjen fosforilaza", "r": false}, {"c": 0, "t": "Klasifikimi ndërkombëtar i enzimave (6 klasa)", "d": "1) Oksidoreduktazat • 2) Transferazat • 3) Hidrolazat • 4) Liazat • 5) Izomerazat • 6) Ligazat (sintetazat) • kodi EC: 4 numra (klasa.nënklasa.nën-nënklasa.numri rendor)", "r": false}, {"c": 0, "t": "1. Oksidoreduktazat – reaksioni dhe shembuj", "d": "Katalizojnë reaksione oksido-reduktimi (transferim H/e⁻) • AH₂ + B ⇌ A + BH₂ • nënllojet: dehidrogjenaza (laktat DH, malat DH, alkool DH), oksidaza (citokrom oksidaza, glukozë oksidaza), peroksidaza, katalaza, oksigjenaza, hidroksilaza, reduktaza", "r": true}, {"c": 0, "t": "2. Transferazat – reaksioni dhe shembuj", "d": "Transferojnë grupe funksionale (A–X + B ⇌ A + B–X) • aminotransferazat (ALT, AST), kinazat (heksokinaza, CK – transferojnë fosfat nga ATP), transketolaza/transaldolaza, metiltransferaza, acil-transferazat, glikoziltransferazat", "r": true}, {"c": 0, "t": "3. Hidrolazat – reaksioni dhe shembuj", "d": "Prejnë lidhje me ndihmën e ujit (A–B + H₂O → AOH + BH) • esterazat (lipaza, kolinesteraza, fosfatazat), glikozidazat (amilaza, maltaza, saharaza, laktaza), peptidazat/proteazat (pepsina, tripsina), amidazat (ureaza, arginaza, glutaminaza)", "r": true}, {"c": 0, "t": "4. Liazat – reaksioni dhe shembuj", "d": "Heqin ose shtojnë grupe në lidhje të dyfishta, pa hidrolizë/oksidim (dekarboksilim, dehidratim) • aldolaza, enolaza, fumaraza, citrat liaza, dekarboksilazat (piruvat dekarboksilaza), dehidrataza (serinë dehidrataza), argininosukcinat liaza, HMG-KoA liaza", "r": false}, {"c": 0, "t": "5. Izomerazat – reaksioni dhe shembuj", "d": "Katalizojnë ndryshime izomerike (rirregullim brenda molekulës) • fosfoheksozizomeraza (G6P ⇌ F6P), triozfosfat izomeraza, racemazat, epimerazat (UDP-galaktozë epimeraza), mutazat (fosfoglicerat mutaza, metilmalonil-KoA mutaza), akonitaza", "r": true}, {"c": 0, "t": "6. Ligazat (sintetazat) – reaksioni dhe shembuj", "d": "Bashkojnë dy molekula me energji nga hidroliza e ATP/NTP (A + B + ATP → A–B + ADP + Pi) • aminoacil-tARN sintetazat, acil-KoA sintetaza (tiokinaza), glutamin sintetaza, karboksilazat (piruvat karboksilaza), ADN ligaza, karbamoil-fosfat sintetaza", "r": true}, {"c": 0, "t": "Sisteme multienzimatike – shembuj", "d": "Grupe enzimash që katalizojnë hapa të njëpasnjëshëm të një rruge, shpesh të lidhura fizikisht • kompleksi piruvat dehidrogjenazë (3 enzima, 5 koenzima) • α-KG dehidrogjenaza • sintaza e acideve yndyrore (me ACP) • zinxhiri respirator • sistemi i glikogjenit", "r": false}, {"c": 0, "t": "Kompleksi piruvat dehidrogjenazë (PDH)", "d": "Enzimat: E1 piruvat dekarboksilaza (TPP), E2 dihidrolipoil acetiltransferaza (lipoat, KoA), E3 dihidrolipoil dehidrogjenaza (FAD, NAD⁺) • 5 koenzima: TPP, lipoat, KoA, FAD, NAD⁺ • piruvat + NAD⁺ + KoA → acetil-KoA + CO₂ + NADH • inhibohet nga produktet (acetil-KoA, NADH, ATP) dhe PDH kinaza; ndërhyn arsenit (lipoati)", "r": true}, {"c": 0, "t": "Izoenzimat (izozimat)", "d": "Forma molekulare të ndryshme të një enzime që katalizojnë të njëjtin reaksion, me veti fizike/kinetike/elektroforetike të ndryshme dhe shpërndarje indore të ndryshme • ndërtohen nga nënnjësi të ndryshme • vlerë diagnostike", "r": false}, {"c": 0, "t": "Izoenzimat e LDH", "d": "Tetramere nga nënnjësi H (zemër) dhe M (muskul) • LDH1 = H₄ (zemër, eritrocite), LDH2 = H₃M, LDH3 = H₂M₂, LDH4 = HM₃, LDH5 = M₄ (mëlçi, muskuj skeletikë) • LDH1/LDH2 ↑ në infarkt miokardi, anemi hemolitike • LDH5 ↑ në hepatit, dëmtim muskulor • pyruvat + NADH ⇌ laktat + NAD⁺", "r": true}, {"c": 0, "t": "Izoenzimat e kreatin kinazës (CK/CPK)", "d": "Dimere nga nënnjësitë M dhe B: CK-MM (muskuj skeletikë), CK-MB (miokard), CK-BB (tru) • CK-MB ↑ në infarkt miokardi • kreatin + ATP ⇌ kreatin-fosfat + ADP", "r": true}, {"c": 0, "t": "Rregullimi i aktivitetit enzimatik – mënyrat", "d": "1) Modifikim kovalent (fosforilim/defosforilim) • 2) Proteolizë e kufizuar (zimogjenët) • 3) Asocim–disocim nënnjësish • 4) Ndryshim përqendrimi i metabolitëve/substrateve • 5) Efektorë alosterikë, inhibim nga produkti final (feedback) • 6) Kontroll gjenetik (indukcioni/represioni i sintezës së enzimës) • 7) Hormonet (cAMP)", "r": false}, {"c": 0, "t": "Modifikimi kovalent – shembuj", "d": "Fosforilimi i Ser/Thr/Tyr nga protein kinazat; defosforilimi nga fosfatazat • glikogjen fosforilaza: b (joaktive) → a (aktive) me fosforilim (adrenalinë/glukagon → cAMP → PKA → fosforilaza kinaza) • glikogjen sintaza: aktive kur defosforilohet (insulina), joaktive kur fosforilohet • PDH: joaktive kur fosforilohet", "r": true}, {"c": 0, "t": "Proteoliza e kufizuar – zimogjenët", "d": "Enzimat sintetizohen si prekursorë joaktivë (zimogjenë) dhe aktivizohen me prerjen e një fragmenti peptidik • tripsinogjen → tripsinë (enteropeptidaza, pastaj autokatalitikisht) • pepsinogjen → pepsinë (HCl) • kimotripsinogjen → kimotripsinë (tripsina) • proelastaza, prokarboksipeptidaza • faktorët e koagulimit, plazminogjen → plazminë", "r": true}, {"c": 0, "t": "Asocimi dhe disocimi i nënnjësive – shembull", "d": "Protein kinaza A (PKA): tetramer joaktiv R₂C₂ + 4 cAMP → R₂(cAMP)₄ + 2 C aktive (katalitike) • laktozë sintetaza = galaktoziltransferazë + α-laktalbuminë", "r": true}, {"c": 0, "t": "Rëndësia e enzimave në mjekësi", "d": "1) Diagnostikë (aktiviteti në serum) • 2) Terapi (tripsina, streptokinaza, urokinaza, L-asparaginaza, pankreatina) • 3) Reagjentë analitikë (glukozë oksidaza, ureaza) • 4) Barna si inhibitorë enzimatikë (statinat, ACE-inhibitorët, aspirina, sulfonamidet, allopurinoli)", "r": false}, {"c": 0, "t": "Pse rritet aktiviteti i enzimave në serum?", "d": "Dëmtim/nekrozë qelizore (liron enzimat intracelulare), rritje e përshkueshmërisë së membranës, rritje e sintezës (indukcion), pengim i ekskretimit (kolestazë – ALP, γ-GT), proliferim tumoral • aktiviteti ↓ në mungesë sinteze (insuficiencë mëlçie – kolinesteraza) ose helmim (organofosfate)", "r": false}, {"c": 0, "t": "Enzimat e plazmës: sekretore dhe jo-sekretore", "d": "Sekretore (funksionale): faktorët e koagulimit, kolinesteraza, lipoproteinlipaza – ↓ në sëmundje të mëlçisë • Jo-sekretore (nga qelizat e dëmtuara): AST, ALT, LDH, CK, amilaza, lipaza, fosfatazat – ↑ në dëmtim të indit përkatës", "r": false}, {"c": 0, "t": "Transaminazat: AST (GOT) dhe ALT (GPT) – reaksionet", "d": "ALT: alaninë + α-ketoglutarat ⇌ piruvat + glutamat • AST: aspartat + α-ketoglutarat ⇌ oksalacetat + glutamat • koenzimë: PLP • ALT kryesisht në mëlçi (citozol); AST në zemër, mëlçi, muskuj (citozol + mitokondri)", "r": true}, {"c": 0, "t": "Transaminazat – rëndësia diagnostike", "d": "Hepatit viral: ALT ↑ shumë, ALT > AST (raporti De Ritis AST/ALT < 1) • Infarkt miokardi: AST ↑ (ALT pak) • Ciroza, hepatiti alkoolik, nekroza e rëndë: AST/ALT > 1 • AST ↑ pas 6–8 orësh, kulm 24–48 orë, normalizohet 4–6 ditë • Distrofi muskulare: AST ↑", "r": false}, {"c": 0, "t": "Kreatin fosfokinaza (CPK) – rëndësia", "d": "CK-MB: shenjë e hershme dhe specifike e infarktit të miokardit (↑ pas 4–8 orësh, kulm ~24 orë, normalizohet 2–3 ditë) • CK-MM ↑: miopati, distrofi muskulare, traumë, injeksione im. • CK-BB ↑: dëmtim cerebral • në angina pektoris aktiviteti është normal", "r": false}, {"c": 0, "t": "LDH, α-HBDH – rëndësia", "d": "LDH ↑ 12–24 orë pas infarktit, kulm 2–3 ditë, normalizohet 10–15 ditë • α-HBDH ≈ LDH1+LDH2 (zemër) • LDH gjithashtu ↑ në hemolizë, tumore, leukemi, hepatit", "r": false}, {"c": 0, "t": "γ-Glutamiltransferaza (γ-GT) – rëndësia", "d": "Enzimë e mëlçisë, veshkave, pankreasit • ↑ në kolestazë (ikter obstruktiv, deri 10–20× mbi normalen), alkoolizëm kronik, ciroza, kanceri i mëlçisë • ngritje e izoluar e γ-GT me transaminaza normale → alkoolizëm • induktohet nga barnat (fenobarbital)", "r": true}, {"c": 0, "t": "α-Amilaza dhe lipaza – rëndësia", "d": "α-Amilaza (hidrolizon α-1,4 glikozidike; Cl⁻ aktivizues) ↑ në pankreatit akut (↑ 2–12 orë, normalizohet 3–5 ditë), parotit (shytat), ulcerë e perforuar • lipaza ↑ në pankreatit akut (më specifike, qëndron më gjatë) • amilaza e urinës ↑ edhe 7–10 ditë", "r": false}, {"c": 0, "t": "Fosfatazat – ALP dhe ACP", "d": "ALP (alkaline, pH 9–10): ↑ në kolestazë, sëmundje kockore me aktivitet osteoblastik (rakit, osteomalacia, Paget, tumore kockash, hiperparatiroidizëm), rritje fiziologjike (fëmijë, shtatzëni) • ACP (acide, pH 4,5–5): ↑ në karcinomën e prostatës me metastaza (fraksioni prostatik tartrat-i-ndjeshëm)", "r": false}, {"c": 0, "t": "5'-Nukleotidaza dhe kolinesteraza", "d": "5'-nukleotidaza ↑ në kolestazë dhe sëmundje të mëlçisë/kanalit biliar (ndryshe nga ALP nuk rritet në sëmundje kockore) • Kolinesteraza (hidrolizon acetilkolinën dhe estere të tjera të kolinës): ↓ në helmim me organofosfate (insekticide), insuficiencë hepatike, malnutricion", "r": false}, {"c": 0, "t": "Katalaza dhe aldolaza", "d": "Katalaza (hem, peroksizome): 2 H₂O₂ → 2 H₂O + O₂ (mbron nga H₂O₂) • Aldolaza: F-1,6-bisfosfat ⇌ DHAP + gliceraldehid-3-P • aldolaza ↑ në distrofi muskulare, hepatit viral, infarkt", "r": true}, {"c": 0, "t": "Tripsina dhe kimotripsina", "d": "Proteaza serinike të pankreasit, formohen nga tripsinogjeni/kimotripsinogjeni • tripsina prerë pas Lys/Arg; kimotripsina pas Phe/Tyr/Trp • në pankreatit akut zimogjenët aktivizohen para kohe → vetëtretje e pankreasit • ↑ në serum", "r": true}, {"c": 0, "t": "Njësitë e aktivitetit enzimatik", "d": "1 Njësi ndërkombëtare (IU/U) = sasia e enzimës që katalizon shndërrimin e 1 μmol substrati në minutë në kushte optimale • 1 katal (kat) = 1 mol substrat në sekondë (1 U = 16,67 nkat) • aktivitet specifik = U/mg proteinë", "r": false}, {"c": 1, "t": "Koeficienti i frymëmarrjes (RQ)", "d": "RQ = CO₂ i çliruar / O₂ i konsumuar • glucidet = 1,0 • lipidet ≈ 0,7 • proteinat ≈ 0,8 • përzierje ≈ 0,85", "r": false}, {"c": 1, "t": "Tretja e glucideve në traktin digjestiv", "d": "Goja: α-amilaza e pështymës (ptialina, pH ≈ 6,8, aktivizohet nga Cl⁻) hidrolizon α-1,4 të niseshtës → dekstrina, maltozë • Stomaku: s'ka tretje (HCl e inaktivizon amilazën) • Zorra e hollë: α-amilaza pankreatike → maltozë, izomaltozë • Disakaridazat e kufirit me furçë: maltaza, saharaza, laktaza → glukozë, fruktozë, galaktozë • Celuloza nuk tretet (fibra)", "r": true}, {"c": 1, "t": "Thithja e monosaharideve", "d": "Glukoza dhe galaktoza: transport aktiv sekondar me Na⁺ (SGLT1) në enterocit; dalin në gjak me GLUT2 • Fruktoza: difuzion i lehtësuar (GLUT5) • shpejtësia relative: galaktoza > glukoza > fruktoza > manoza > pentoza • pastaj përmes venës porta në mëlçi", "r": false}, {"c": 1, "t": "Mungesa e laktazës – pasojat", "d": "Intolerancë ndaj laktozës: laktoza nuk hidrolizohet → fermentohet nga flora në zorrën e trashë → diarre osmotike, fryrje, gaze, dhimbje barku pas konsumimit të qumështit", "r": true}, {"c": 1, "t": "Glikogjenoliza – pasqyra e reaksioneve", "d": "1) Glikogjen fosforilaza (PLP) → glukozë-1-P (fosforolizë e lidhjes α-1,4, me Pi) • 2) Enzima çdegëzuese (transferazë + α-1,6-glukozidazë) • 3) Fosfoglukomutaza: G1P ⇌ G6P • 4) Mëlçi: glukozë-6-fosfataza → glukozë e lirë në gjak • Muskuj: s'ka G6P-azë → G6P hyn në glikolizë", "r": true}, {"c": 1, "t": "Rregullimi i glikogjenolizës (hormonet)", "d": "Adrenalina (muskuj, mëlçi) dhe glukagoni (mëlçi) → receptor → adenilat ciklazë → cAMP → PKA → fosforilaza kinaza (fosforilohet) → fosforilaza b → a (aktive) • insulina frenon • Ca²⁺ aktivizon fosforilaza kinazën në muskuj gjatë kontraktimit • AMP aktivizon fosforilazën b", "r": true}, {"c": 1, "t": "Rëndësia e glikogjenolizës së mëlçisë dhe muskujve", "d": "Mëlçia: ruan glikeminë (glukozë e lirë, G6Pazë) – rezerva ~100 g • Muskujt: burim energjie për kontraktim (nuk liron glukozë në gjak) – rezerva ~300–400 g", "r": false}, {"c": 1, "t": "Glikoliza – përkufizim dhe vendi", "d": "Zbërthimi i glukozës në piruvat (aerobe) ose laktat (anaerobe) • 10 reaksione në citozol • faza e investimit (2 ATP) dhe faza e fitimit (4 ATP) • Bilanci anaerob: +2 ATP neto + 2 NADH (rioksidohen te laktati)", "r": false}, {"c": 1, "t": "Glikoliza: hapat 1–5 (faza përgatitore)", "d": "1) Glukozë + ATP → G6P (heksokinaza/glukokinaza; Mg²⁺; i parevertueshëm) • 2) G6P ⇌ F6P (fosfoheksozizomeraza) • 3) F6P + ATP → F-1,6-BP (PFK-1; hapi kyç, i parevertueshëm) • 4) F-1,6-BP ⇌ DHAP + G3P (aldolaza) • 5) DHAP ⇌ G3P (triozfosfat izomeraza) → 2 G3P", "r": true}, {"c": 1, "t": "Glikoliza: hapat 6–10 (faza e fitimit)", "d": "6) G3P + NAD⁺ + Pi → 1,3-bisfosfoglicerat + NADH (G3P dehidrogjenaza) • 7) 1,3-BPG + ADP → 3-fosfoglicerat + ATP (fosfoglicerat kinaza; fosforilim në nivel substrati) • 8) 3-PG ⇌ 2-PG (fosfoglicerat mutaza) • 9) 2-PG → fosfoenolpiruvat + H₂O (enolaza; inhibohet nga fluori) • 10) PEP + ADP → piruvat + ATP (piruvat kinaza; i parevertueshëm)", "r": true}, {"c": 1, "t": "Reaksionet e parevertueshme dhe enzimat kyç të glikolizës", "d": "Heksokinaza/glukokinaza • Fosfofruktokinaza-1 (PFK-1) – kryesore • Piruvat kinaza • PFK-1: aktivizohet nga AMP, ADP, F-2,6-BP; inhibohet nga ATP, citrati • piruvat kinaza: aktivizohet nga F-1,6-BP, inhibohet nga ATP, alanina, glukagoni • Heksokinaza inhibohet nga G6P", "r": false}, {"c": 1, "t": "Heksokinaza kundrejt glukokinazës", "d": "Heksokinaza: shumica e indeve, Km e ulët (~0,1 mM, afinitet i lartë), inhibohet nga G6P • Glukokinaza: mëlçi dhe β-qeliza pankreatike, Km e lartë (~10 mM), nuk inhibohet nga G6P, induktohet nga insulina → mëlçia kap glukozën vetëm kur glikemia është e lartë", "r": true}, {"c": 1, "t": "Laktat dehidrogjenaza – reaksioni dhe roli", "d": "Piruvat + NADH + H⁺ ⇌ laktat + NAD⁺ • rigjeneron NAD⁺ në glikolizën anaerobe • te muskujt në punë, eritrocitet (pa mitokondri), retina • laktati → mëlçi → glukozë (cikli i Corit)", "r": true}, {"c": 1, "t": "Cikli i Corit", "d": "Muskuj: glukozë → laktat (glikolizë anaerobe) → gjak → mëlçi: laktat → piruvat → glukozë (glukoneogjenezë) → gjak → muskuj • kosto: 6 ATP në mëlçi vs 2 ATP në muskuj • largon laktatin dhe mban glikeminë", "r": true}, {"c": 1, "t": "Fermentimi alkoolik", "d": "Piruvat → acetaldehid + CO₂ (piruvat dekarboksilaza, TPP) • acetaldehid + NADH + H⁺ → etanol + NAD⁺ (alkool dehidrogjenaza) • te majatë, jo te njeriu (njeriu e oksidon etanolin në mëlçi: etanol → acetaldehid (ADH) → acetat (ALDH))", "r": true}, {"c": 1, "t": "Efekti Pasteur dhe Crabtree", "d": "Pasteur: oksigjeni frenon glikolizën dhe fermentimin (aerobioza ruan glukozën, më shumë ATP) • Crabtree: glukoza në përqendrim të lartë frenon frymëmarrjen • Warburg: qelizat tumorale kryejnë glikolizë intensive edhe aerobisht", "r": false}, {"c": 1, "t": "Futja e monosaharideve të tjera në glikolizë", "d": "Fruktoza (mëlçi): fruktoza + ATP → F1P (fruktokinaza) → DHAP + gliceraldehid (aldolaza B) → gliceraldehid → G3P (triokinaza) • Fruktoza (muskuj, yndyror): fruktoza → F6P (heksokinaza) • Galaktoza: galaktoza + ATP → gal-1-P (galaktokinaza) → UDP-galaktozë (gal-1-P uridiltransferaza) → UDP-glukozë (epimeraza) • Manoza: → manoza-6-P → F6P • Glikogjeni: G1P → G6P", "r": true}, {"c": 1, "t": "Galaktozemia dhe fruktozemia", "d": "Galaktozemia: mungesa e gal-1-P uridiltransferazës → akumulim gal-1-P → katarakt, dëmtim mëlçie, prapambetje mendore; dietë pa laktozë • Fruktozuria esenciale: mungesa e fruktokinazës (beninje) • Intoleranca trashëgimore ndaj fruktozës: mungesa e aldolazës B → F1P grumbullohet → hipoglikemi, dëmtim mëlçie", "r": true}, {"c": 1, "t": "Glikoliza aerobe – bilanci energjetik i glukozës", "d": "Glukozë → 2 piruvat: 2 ATP neto + 2 NADH • 2 piruvat → 2 acetil-KoA (PDH): 2 NADH • Krebs (2 cikle): 6 NADH + 2 FADH₂ + 2 GTP • Totali: 38 ATP sipas llogaritjes klasike (P/O = 3 dhe 2) ose ~30–32 ATP sipas P/O të reja (2,5 dhe 1,5) • ndiq vlerën që jep libri/profesori", "r": true}, {"c": 1, "t": "Transportuesit e NADH citozolik në mitokondri (shuttle)", "d": "Shuttle i glicerol-3-fosfatit (muskuj, tru): NADH citozolik → FADH₂ në mitokondri (→ 2 ATP, klasik) • Shuttle malat–aspartat (mëlçi, zemër): NADH → NADH në matriks (→ 3 ATP, klasik) • NADH nuk kalon membranën e brendshme", "r": true}, {"c": 1, "t": "Oksidimi i piruvatit – PDH (lidhja glikolizë → Krebs)", "d": "Piruvat + NAD⁺ + KoA → acetil-KoA + CO₂ + NADH (në matriks mitokondrial) • i parevertueshëm • 5 koenzima: TPP, lipoat, KoA, FAD, NAD⁺ • rregullimi: produktet (acetil-KoA, NADH) frenojnë; PDH kinaza fosforilon → joaktive; fosfataza → aktive; insulina aktivizon", "r": true}, {"c": 1, "t": "Cikli i Krebsit (citrik) – hapat", "d": "1) Acetil-KoA + oksalacetat → citrat (citrat sintaza) • 2) Citrat ⇌ izocitrat (akonitaza) • 3) Izocitrat + NAD⁺ → α-ketoglutarat + CO₂ + NADH (izocitrat DH; kufizues) • 4) α-KG + NAD⁺ + KoA → sukcinil-KoA + CO₂ + NADH (α-KG DH) • 5) Sukcinil-KoA + GDP + Pi → sukcinat + GTP (sukcinil-KoA sintetaza; fosforilim në nivel substrati) • 6) Sukcinat + FAD → fumarat + FADH₂ (sukcinat DH) • 7) Fumarat + H₂O → L-malat (fumaraza) • 8) Malat + NAD⁺ → oksalacetat + NADH (malat DH)", "r": true}, {"c": 1, "t": "Bilanci i ciklit të Krebsit (për 1 acetil-KoA)", "d": "3 NADH + 1 FADH₂ + 1 GTP (ATP) + 2 CO₂ • klasik: 3×3 + 1×2 + 1 = 12 ATP • modern: 3×2,5 + 1×1,5 + 1 = 10 ATP • per glukozë (2 acetil-KoA) = 24 (klasik) ose 20 ATP", "r": false}, {"c": 1, "t": "Rregullimi i ciklit të Krebsit", "d": "Citrat sintaza: inhibohet nga ATP, NADH, citrati, sukcinil-KoA • Izocitrat DH: aktivizohet nga ADP, Ca²⁺; inhibohet nga ATP, NADH • α-KG DH: inhibohet nga sukcinil-KoA, NADH • raporti ATP/ADP dhe NADH/NAD⁺ + disponibiliteti i oksalacetatit • ciklin kërkon O₂ (rioksidimi i NADH/FADH₂)", "r": false}, {"c": 1, "t": "Roli i ciklit të Krebsit (amfibolik)", "d": "Katabolik: oksidim përfundimtar i acetil-KoA nga glucidet, lipidet, proteinat → CO₂ + ekuivalente reduktuese • Anabolik: oksalacetat → glukozë (glukoneogjenezë), aspartat; α-KG → glutamat; sukcinil-KoA → hem; citrat → AY, kolesterol • Reaksionet anaplerotike: piruvat + CO₂ + ATP → oksalacetat (piruvat karboksilaza, biotinë, aktivizohet nga acetil-KoA)", "r": true}, {"c": 1, "t": "Inhibitorë të ciklit të Krebsit", "d": "Fluoroacetati → fluorocitrat → inhibon akonitazën • Malonati → inhibim konkurrues i sukcinat DH • Arseniti → lipoati i α-KGDH/PDH • Mungesa e tiaminës → PDH/α-KGDH ↓", "r": true}, {"c": 1, "t": "Zinxhiri i frymëmarrjes indore – kompleksat", "d": "Kompleksi I: NADH-Q oksidoreduktaza (FMN, Fe–S) • II: sukcinat-Q reduktaza (FAD) • III: citokrom bc₁ (QH₂ → cit. c) • IV: citokrom c oksidaza (cit. a, a₃, Cu; O₂ → H₂O) • V: ATP sintaza (F₀F₁) • bartës lëvizës: koenzima Q (ubikinoni) dhe citokromi c • vendi: membrana e brendshme mitokondriale", "r": true}, {"c": 1, "t": "Fosforilimi oksidativ – teoria kemiozmotike (Mitchell)", "d": "Transporti i e⁻ pompon H⁺ nga matriksi në hapësirën ndërmembranore → gradient protonik (Δp) → kthimi i H⁺ përmes ATP sintazës (F₀) çon në sintezën e ATP (F₁) • raporti P/O: NADH ≈ 3 (klasik; modern 2,5), FADH₂ ≈ 2 (modern 1,5), sukcinat 2", "r": true}, {"c": 1, "t": "Inhibitorët dhe shkëputësit e frymëmarrjes", "d": "Rotenoni, amitali → kompleksi I • Malonati → II • Antimicina A → III • Cianidi, CO, azidi, H₂S → IV • Oligomicina → ATP sintaza • Shkëputës (uncouplers): 2,4-dinitrofenol, termogjenina (UCP1, yndyra e murrme) – humbje e energjisë si nxehtësi • kontrolli i frymëmarrjes nga ADP", "r": true}, {"c": 1, "t": "Cikli pentozik (Warburg–Dickens–Horecker) – reaksionet", "d": "Faza oksidative (e parevertueshme): G6P + NADP⁺ → 6-fosfoglukonolakton + NADPH (G6P DH) → 6-fosfoglukonat → ribuloz-5-P + CO₂ + NADPH (6-PG DH) • Faza jooksidative (e kthyeshme): ribuloz-5-P ⇌ riboz-5-P (izomeraza) / ksiluloz-5-P (epimeraza) → transketolaza (TPP) dhe transaldolaza → F6P, G3P • 3 G6P → 3 CO₂ + 2 F6P + 1 G3P + 6 NADPH", "r": true}, {"c": 1, "t": "Roli i ciklit pentozik", "d": "1) NADPH: sintezat reduktive (AY, steroide), glutation reduktaza (mbrojtje nga oksidimi), citokrom P450, fagocitoza (NADPH oksidaza) • 2) Riboza-5-P: sinteza e nukleotideve/ADN/ARN • aktiv në mëlçi, indin yndyror, gjëndra mamare, korteks adrenal, eritrocite; jo në muskuj", "r": false}, {"c": 1, "t": "Mungesa e G6P-dehidrogjenazës (favizmi)", "d": "Defekt X-lidhur → NADPH ↓ → glutationi i reduktuar ↓ → eritrocitet e ndjeshëm ndaj oksidimit → anemi hemolitike pas fasules (Vicia faba), primakinës, sulfonamideve, aspirinës • trupat e Heinz-it", "r": true}, {"c": 1, "t": "Rruga e acidit uronik (glukuronik)", "d": "G6P → G1P → UDP-glukozë → UDP-glukuronat (UDP-glukozë dehidrogjenaza, NAD⁺) → glukuronide (konjugim i bilirubinës, hormoneve, barnave, toksinave – detoksikim) • → L-gulonat → ksiluloz → ciklin pentozik • në shumicën e kafshëve → vit. C; njeriu ka mungesë L-gulonolaktone oksidazës → vit. C duhet nga ushqimi • pentozuria esenciale (defekt i L-ksiluloz reduktazës)", "r": true}, {"c": 1, "t": "Katabolizmi i fruktozës dhe galaktozës – përmbledhje", "d": "Fruktoza kalon glikolizën duke anashkaluar PFK-1 (nuk rregullohet nga ATP) • Galaktoza → UDP-galaktozë → UDP-glukozë • Tek të porsalindurit galaktozemia është urgjencë (dietë pa laktozë)", "r": true}, {"c": 1, "t": "Anabolizmi i glucideve – glukoneogjeneza (përkufizim)", "d": "Sinteza e glukozës nga substrate jo-glucidike: laktat, piruvat, glicerol, aminoacide glukoplastike (Ala, Gln…), propionat • mëlçi (90%) dhe korteks i veshkës • në agjërim, punë të gjatë", "r": false}, {"c": 1, "t": "Glukoneogjeneza – 3 hapat që anashkalojnë glikolizën", "d": "1) Piruvat → oksalacetat (piruvat karboksilaza, biotinë, mitokondri) → PEP (PEP karboksikinaza, GTP) • 2) F-1,6-BP → F6P (fruktozë-1,6-bisfosfataza) • 3) G6P → glukozë (glukozë-6-fosfataza, ER e mëlçisë) • 7 hapat e tjerë – të kthyeshëm, i njëjtë me glikolizën", "r": true}, {"c": 1, "t": "Bilanci energjetik i glukoneogjenezës", "d": "2 piruvat → glukozë: 4 ATP + 2 GTP + 2 NADH (6 lidhje makroergjike) • rregullimi: acetil-KoA aktivizon piruvat karboksilazën; glukagoni ↑ (cAMP), kortizoli ↑, insulina ↓; AMP/F-2,6-BP frenojnë F-1,6-bisfosfatazën", "r": true}, {"c": 1, "t": "Sinteza e glikogjenit (glikogjeneza)", "d": "G6P → G1P (fosfoglukomutaza) → UDP-glukozë (UDP-glukozë pirofosforilaza, UTP) → glikogjen sintaza (shton α-1,4 mbi fillestarin glikogjeninë) + enzima degëzuese (amilo-1,4→1,6-transglikozidaza, krijon α-1,6) • insulina aktivizon, adrenalina/glukagoni frenojnë • 1 ATP-ekuivalent shtesë (UTP) për mbetje glukoze", "r": true}, {"c": 1, "t": "Sinteza e heksozaminave", "d": "F6P + glutaminë → glukozamin-6-P + glutamat (glutamin:F6P amidotransferaza) → N-acetilglukozaminë → N-acetilgalaktozaminë, acid sialik (NANA) • përbërës të glikoproteinave, proteoglikaneve (hialuronat, heparinë), gangliozideve", "r": true}, {"c": 1, "t": "Sinteza e laktozës", "d": "UDP-galaktozë + glukozë → laktozë + UDP (laktozë sintetaza = galaktoziltransferazë + α-laktalbuminë) • vetëm në gjëndrën mamare gjatë laktacionit • indukuar nga prolaktina (α-laktalbumina)", "r": true}, {"c": 1, "t": "Glikemia – norma dhe rregullimi", "d": "Glikemia në agjërim ≈ 3,3–5,5 mmol/l (60–100 mg/dl) • pragu renal ≈ 9–10 mmol/l (~180 mg/dl) – mbi të glukozuri • hipoglikemi < 2,8 mmol/l • ulin glikeminë: insulina (e vetmja) • rrisin: glukagon, adrenalinë, kortizol, hormoni i rritjes, T₃/T₄, ACTH", "r": false}, {"c": 1, "t": "Insulina – efektet metabolike", "d": "Rrit marrjen e glukozës (GLUT4 në muskuj/yndyror) • aktivizon glikolizën, glikogjenezën, lipogjenezën, sintezën e proteinave • frenon glukoneogjenezën, glikogjenolizën, lipolizën, ketogjenezën • sekretohet nga β-qelizat e ishujve të Langerhans-it", "r": false}, {"c": 1, "t": "Transportuesit e glukozës (GLUT)", "d": "GLUT1: eritrocite, tru (bazal) • GLUT2: mëlçi, β-qeliza, veshka, zorrë (Km e lartë) • GLUT3: neurone • GLUT4: muskuj dhe yndyror – i varur nga insulina • GLUT5: fruktozë (zorrë, spermë) • SGLT1/2: transport aktiv me Na⁺", "r": false}, {"c": 1, "t": "Diabeti mellitus – tipet dhe ndryshimet metabolike", "d": "Tipi 1: mungesë absolute e insulinës (autoimun) → ketoacidozë • Tipi 2: rezistencë ndaj insulinës + sekretim jo adekuat • hiperglikemi, glukozuri, poliuri, polidipsi • ketoacidozë (trupa ketonikë ↑, acidozë metabolike) • komplikime: retinopati, nefropati, neuropati, aterosklerozë • HbA1c pasqyron glikeminë 2–3 muajshe", "r": true}, {"c": 1, "t": "Testi i tolerancës orale ndaj glukozës (OGTT)", "d": "75 g glukozë orale pas agjërimit; matet glikemia në 0 dhe 120 min • normal: 120 min < 7,8 mmol/l • toleranca e dëmtuar 7,8–11,0 • diabet ≥ 11,1 mmol/l (≥ 200 mg/dl) • diabet: glikemia në agjërim ≥ 7,0 mmol/l", "r": false}, {"c": 1, "t": "Hipoglikemia – shkaqet dhe rreziku", "d": "Mbidozë insuline, insulinoma, agjërim, alkool, mungesë e G6P-azës, sëmundje të mëlçisë • truri varet nga glukoza → konfuzion, konvulsione, koma • adrenalina shkakton djersitje, takikardi", "r": true}, {"c": 1, "t": "Glikogjenozat (sëmundjet e depozitimit të glikogjenit)", "d": "Tipi I – Von Gierke: mungon G6P-aza (mëlçi) → hipoglikemi e rëndë, hepatomegali, acidozë laktike • II – Pompe: α-1,4-glukozidaza lizozomale (zemër) • III – Cori: enzima çdegëzuese • IV – Andersen: enzima degëzuese • V – McArdle: fosforilaza e muskujve → kramper pas ushtrimit, s'ka rritje laktati • VI – Hers: fosforilaza e mëlçisë", "r": true}, {"c": 1, "t": "Galaktozemia – diagnostikimi", "d": "Substanca reduktuese në urinë (jo glukozë) • katarakt, ikter, hepatomegali, prapambetje • hiqet galaktoza/laktoza nga dieta", "r": false}, {"c": 1, "t": "Pyetje e gjerë (provim): Glikoliza – përshkrim i plotë", "d": "Përkufizim → vendi (citozol) → 10 reaksionet (shkruaj formulat) → 3 reaksione të parevertueshme (heksokinaza, PFK-1, piruvat kinaza) → fosforilimi në nivel substrati (2 hapa) → bilanci (anaerob: 2 ATP; aerob: + NADH në shuttle) → rregullimi (ATP, citrat, F-2,6-BP, AMP) → rëndësia (eritrocitet, muskujt, tru) → defektet (mungesa e piruvat kinazës → anemi hemolitike)", "r": true}, {"c": 1, "t": "Pyetje e gjerë (provim): Cikli i Krebsit – skema", "d": "Përkufizim → vendi (mitokondri, matriks) → 8 hapat me enzimat, koenzimat → 2 dekarboksilime, 4 dehidrogjenime → 1 fosforilim në nivel substrati → bilanci 12 ATP/10 ATP (acetil-KoA) → rregullimi → roli amfibolik (anabolizëm, anaplerozë) → inhibitorë (fluoroacetat, malonat, arsenit)", "r": true}, {"c": 1, "t": "Pyetje e gjerë (provim): Ndryshimet metabolike në diabet", "d": "Mungesa e insulinës → GLUT4 ↓ → hiperglikemi → glukoneogjeneza ↑ + glikogjenoliza ↑ → glukozuri → poliuri/dehidratim • lipoliza ↑ → AY të lirë → β-oksidim ↑ → acetil-KoA ↑ → ketogjenezë ↑ → acidozë ketonike • sinteza e proteinave ↓, katabolizëm ↑ • dislipidemi (VLDL ↑)", "r": true}, {"c": 1, "t": "Cili është burimi kryesor i NADPH në qelizë?", "d": "Cikli pentozik (G6P DH dhe 6-fosfoglukonat DH) + enzima malike + izocitrat DH citozolike", "r": false}, {"c": 1, "t": "Cilat rrugë kanë PFK-1 dhe fruktozë-1,6-bisfosfatazën në rregullim të ndërsjellë?", "d": "F-2,6-bisfosfati (nga PFK-2/FBP-2): aktivizon PFK-1 dhe frenon F-1,6-bisfosfatazën → glikolizë kur ka glukozë (insulinë); glukagoni → cAMP → PFK-2 fosforilohet (→ FBPaza-2) → F-2,6-BP ↓ → glukoneogjenezë", "r": true}, {"c": 2, "t": "Tretja e lipideve në traktin digjestiv", "d": "Stomaku: lipaza gastrike (e vogël) • Zorra e hollë: kripërat biliare emulsifikojnë yndyrat → lipaza pankreatike (me kolipazën, hidrolizon pozicionet 1 dhe 3) → 2-monoacilglicerol + 2 acide yndyrore (AY) + glicerol • fosfolipaza A₂ (aktivizohet nga tripsina) → lizofosfolipid + AY • kolesterol esteraza → kolesterol + AY • sekretina/kolecistokinina stimulojnë sekretimin", "r": true}, {"c": 2, "t": "Roli i kripërave biliare në tretje dhe thithje", "d": "Emulsifikim (rrit sipërfaqen), aktivizim i lipazës, formim micelesh të përziera (me monoglicerid, AY, kolesterol, vit. A, D, E, K) që thithen në enterocite • 90–95% riabsorbohen në ileum (qarkullimi enterohepatik) • mungesa → steatore, mungesë vitaminash liposolubile", "r": true}, {"c": 2, "t": "Thithja dhe transporti i lipideve nga zorra", "d": "Në enterocit: rirsintezë e triglicerideve (TG) nga 2-MAG + AY-KoA → përfshihen në shilomikrone (me apoB-48, fosfolipide, kolesterol) → limfë (duktus torakal) → gjak • AY me zinxhir të shkurtër/mesëm (≤ 10–12 C) shkojnë drejtpërdrejt në venën porta me albuminë", "r": true}, {"c": 2, "t": "Roli dhe rëndësia e enterociteve", "d": "Rithemelojnë TG, fosfolipidet, kolesterolin e esterifikuar (ACAT) • sintetizojnë apoproteina (B-48, A-I) • formojnë shilomikrone • rregullojnë thithjen e kolesterolit (transportues NPC1L1; ezetimibi e frenon)", "r": false}, {"c": 2, "t": "Lipoproteinat plazmatike – llojet dhe roli", "d": "Shilomikronet (HM): TG ushqimore (apo B-48, C-II, E) • VLDL: TG endogjene nga mëlçia (apo B-100, C-II, E) • IDL • LDL: bart kolesterolin në inde, 'kolesteroli i keq' (apo B-100, receptor LDL) • HDL: transport i kundërt i kolesterolit nga indet në mëlçi, 'i mirë' (apo A-I; LCAT) • densiteti: HM < VLDL < LDL < HDL", "r": false}, {"c": 2, "t": "Lipoproteinlipaza (LPL) dhe lipaza hormon-ndjeshme (HSL)", "d": "LPL: në endotelin e kapilarëve (yndyror, muskuj, gjëndër mamare); hidrolizon TG të HM dhe VLDL → AY + glicerol; aktivizohet nga apo C-II; insulina e rrit • HSL: në adipocite, hidrolizon TG të depove; aktivizohet nga adrenalina/glukagoni/GH (cAMP → PKA), frenohet nga insulina", "r": true}, {"c": 2, "t": "LCAT dhe ACAT", "d": "LCAT (lecitin–kolesterol aciltransferaza, plazmë; aktivizohet nga apoA-I në HDL): lecitinë + kolesterol → lizolecitinë + ester i kolesterolit • ACAT (acil-KoA:kolesterol aciltransferaza, brenda qelizës): kolesterol + acil-KoA → ester i kolesterolit", "r": true}, {"c": 2, "t": "Hiperlipoproteinemitë – ide kryesore", "d": "Hiperkolesterolemia familjare (tipi IIa): defekt i receptorit të LDL → LDL ↑ → xanthoma, ateroskleroza e hershme • Tipi I: mungesë LPL/apoC-II → HM ↑ → pankreatit • Kolesteroli total i dëshirueshëm < 5,2 mmol/l, TG < 1,7 mmol/l", "r": true}, {"c": 2, "t": "Katabolizmi i triglicerideve – etapat", "d": "TG → (lipazë) glicerol + 3 AY • glicerol → glicerol-3-P → DHAP (hyn në glikolizë/glukoneogjenezë) • AY → β-oksidim → acetil-KoA → Krebs/ketogjenezë • lipoliza ndodh në yndyror, pastaj AY lidhen me albuminë në gjak", "r": true}, {"c": 2, "t": "Oksidimi i glicerolit", "d": "Glicerol + ATP → glicerol-3-fosfat + ADP (glicerol kinaza – mëlçi, veshka) • glicerol-3-P + NAD⁺ → DHAP + NADH (glicerol-3-P DH) • DHAP → G3P → glikolizë (ose glukozë) • bilanci ~ 20 ATP/glicerol (klasik) • indi yndyror s'ka glicerol kinazë", "r": true}, {"c": 2, "t": "β-oksidimi – aktivizimi i AY", "d": "Në citozol (membrana e jashtme mitokondriale): R–COOH + ATP + KoA → R–CO–S–KoA + AMP + PPi (acil-KoA sintetaza/tiokinaza) • PPi → 2 Pi • harxhon 2 lidhje makroergjike (≈ 2 ATP)", "r": true}, {"c": 2, "t": "Sistemi i karnitinës (transporti i acil-KoA në mitokondri)", "d": "Acil-KoA + karnitinë → acil-karnitinë + KoA (CPT-I, membrana e jashtme; inhibohet nga malonil-KoA) → translokaza (membrana e brendshme) → acil-karnitinë + KoA → acil-KoA + karnitinë (CPT-II, matriks) • hapi kufizues i β-oksidimit • mungesa e karnitinës/CPT → miopati, hipoglikemi hipoketonike", "r": true}, {"c": 2, "t": "β-oksidimi – 4 reaksionet e një cikli", "d": "1) Acil-KoA + FAD → trans-Δ²-enoil-KoA + FADH₂ (acil-KoA dehidrogjenaza) • 2) + H₂O → L-3-hidroksiacil-KoA (enoil-KoA hidrataza) • 3) + NAD⁺ → 3-ketoacil-KoA + NADH (3-hidroksiacil-KoA dehidrogjenaza) • 4) + KoA → acetil-KoA + acil-KoA (n–2 karbone) (β-ketotiolaza) • përsëritet derisa AY të shndërrohet në acetil-KoA", "r": true}, {"c": 2, "t": "Bilanci energjetik i oksidimit të palmitatit (C16)", "d": "7 cikle → 8 acetil-KoA + 7 FADH₂ + 7 NADH • klasik: 7×2 + 7×3 + 8×12 = 131 – 2 (aktivizim) = 129 ATP • modern: 7×1,5 + 7×2,5 + 8×10 = 108 – 2 = 106 ATP • rregull: AY me n karbone → (n/2 – 1) cikle, n/2 acetil-KoA • ndiq vlerën e librit", "r": true}, {"c": 2, "t": "Oksidimi i AY me numër tek karbonesh", "d": "Cikle β-oksidimi deri te propionil-KoA (3C) → propionil-KoA + CO₂ + ATP → D-metilmalonil-KoA (propionil-KoA karboksilaza, biotinë) → L-metilmalonil-KoA (racemaza) → sukcinil-KoA (metilmalonil-KoA mutaza, vit. B12) → Krebs • mungesa e B12/mutazës → acidurinë metilmalonike", "r": true}, {"c": 2, "t": "α-oksidimi i AY", "d": "Heq një karbon (CO₂) nga fundi karboksilik • për AY të degëzuar (acidi fitanik) • në peroksizome/ER • defekti: sëmundja e Refsum-it (akumulim i acidit fitanik; ataksi, retinitis pigmentosa)", "r": false}, {"c": 2, "t": "ω-oksidimi i AY", "d": "Oksidim i karbonit terminal (CH₃) → grup karboksilik; në ER, nga citokrom P450 (hidroksilim) → acide dikarboksilike • rrugë dytësore, rritet kur β-oksidimi dëmtohet", "r": true}, {"c": 2, "t": "Oksidimi i AY të pangopur", "d": "β-oksidimi deri te lidhja e dyfishtë cis-Δ³ → Δ³-cis→Δ²-trans-enoil-KoA izomeraza → vazhdon • për lidhje Δ⁴ dhe të tjera: 2,4-dienoil-KoA reduktaza (NADPH) • jep pak më pak ATP (s'ka FADH₂ për lidhjen e dyfishtë)", "r": true}, {"c": 2, "t": "Oksidimi peroksizomal i AY", "d": "AY shumë të gjata (≥ C22) fillimisht oksidohen në peroksizome (acil-KoA oksidaza → H₂O₂, pa ATP) deri në C8, pastaj mitokondri • defekt: adrenoleukodistrofi (X-lidhur), sindroma Zellweger", "r": true}, {"c": 2, "t": "Rrugët metabolike të acetil-KoA", "d": "1) Oksidim në Krebs (→ CO₂, ATP) • 2) Ketogjenezë (mëlçi) • 3) Sinteza e AY • 4) Sinteza e kolesterolit • 5) Acetilim (acetilkolinë, N-acetil) • nga: PDH, β-oksidimi, aminoacide ketoplastike, etanoli", "r": true}, {"c": 2, "t": "Ketogjeneza – reaksionet", "d": "Mëlçi, mitokondri: 2 acetil-KoA → acetoacetil-KoA (tiolaza) → HMG-KoA (HMG-KoA sintaza) → acetoacetat + acetil-KoA (HMG-KoA liaza) → D-β-hidroksibutirat (β-hidroksibutirat DH, NADH) • acetoacetat → aceton + CO₂ (dekarboksilim spontan) • trupat ketonikë: acetoacetat, β-hidroksibutirat, aceton", "r": true}, {"c": 2, "t": "Përdorimi i trupave ketonikë", "d": "Indet jashtëhepatike (tru në agjërim të gjatë, zemër, muskuj, veshka) i përdorin: acetoacetat + sukcinil-KoA → acetoacetil-KoA (tioforaza / sukcinil-KoA:acetoacetat KoA transferaza) → 2 acetil-KoA • mëlçia s'ka tioforazë → s'i përdor vetë • aceton ekskretohet nga mushkëritë (erë)", "r": true}, {"c": 2, "t": "Ketoza dhe ketoacidoza – shkaqet dhe pasojat", "d": "Kur insulina ↓/glukagon ↑ (diabet tip 1, agjërim, dietë pa glucide): lipoliza ↑ → β-oksidim ↑ → acetil-KoA tepër (oksalacetati ↓ për glukoneogjenezë) → ketogjenezë ↑ • ketonemi, ketonuri, acidozë metabolike (pH ↓), erë acetoni, dehidratim, koma ketoacidozike", "r": true}, {"c": 2, "t": "Biosinteza e AY – vendi dhe hapi kyç", "d": "Citozol • acetil-KoA + CO₂ + ATP → malonil-KoA (acetil-KoA karboksilaza, biotinë) – hapi kufizues, aktivizohet nga citrati dhe insulina, inhibohet nga palmitoil-KoA dhe glukagoni (fosforilim) • acetil-KoA del nga mitokondria si citrat (shuttle i citratit) → citrat liaza", "r": true}, {"c": 2, "t": "Sintaza e AY (kompleksi multienzimatik) – hapat e ciklit", "d": "Acetil dhe malonil lidhen me ACP (protein bartës acil, pantotenat) • 1) kondensim (ketoacil sintaza) → CO₂ • 2) reduktim (NADPH) → hidroksiacil • 3) dehidratim → enoil • 4) reduktim (NADPH) → acil i ngopur me +2C • 7 cikle → palmitat (C16) • 8 acetil-KoA + 14 NADPH + 7 ATP → palmitat • NADPH nga cikli pentozik dhe enzima malike", "r": true}, {"c": 2, "t": "Zgjatja dhe dezaturimi i AY", "d": "Zgjatja (elongazat): në ER (nga malonil-KoA) dhe mitokondri → stearat (C18) • Dezaturimi: Δ⁹-dezaturaza (ER; O₂, NADH) → oleat (18:1) • njeriu s'ka dezaturaza mbi Δ⁹ → AY esencialë", "r": true}, {"c": 2, "t": "Acidet yndyrore esenciale dhe prostaglandinat", "d": "Linoleik (18:2 ω-6), α-linolenik (18:3 ω-3) – nga ushqimi (vit. F) • arakidonik (20:4) nga linoleik • arakidonat → prostaglandina/tromboksane (ciklooksigjenaza/COX; aspirina e inhibon) dhe leukotriene (lipoksigjenaza) • mungesa: dermatit, rritje e ngadaltë", "r": true}, {"c": 2, "t": "Biosinteza e triglicerideve", "d": "Glicerol-3-P (nga DHAP, ose glicerol në mëlçi) + 2 acil-KoA → acid fosfatidik → (fosfatidat fosfohidrolaza) 1,2-diacilglicerol + acil-KoA → TG • mëlçi: TG → VLDL • yndyror: depozitim (insulina stimulon)", "r": true}, {"c": 2, "t": "Biosinteza e fosfolipideve – skema e përgjithshme", "d": "Acid fosfatidik/DAG + bazë azotike e aktivizuar me CDP • lecitinë (fosfatidilkolinë): kolinë → fosfokolinë → CDP-kolinë + DAG → PC • kefalinë (fosfatidiletanolaminë): CDP-etanolaminë + DAG • PE + 3 SAM → PC (metilim) • PS: PE + serinë (shkëmbim bazash) • PI: CDP-DAG + inozitol • kardiolipina", "r": true}, {"c": 2, "t": "Sinteza e lecitinave dhe kefalinave", "d": "Lecitina (PC): rruga e kolinës (CDP-kolinë) ose metilimi i PE nga SAM • kefalina (PE): CDP-etanolaminë • faktorë lipotropë: kolina, metionina, inozitoli (parandalojnë steatozën hepatike)", "r": false}, {"c": 2, "t": "Sinteza e serinfosfatideve dhe inozidfosfatideve", "d": "PS (fosfatidilserina): PE + serinë ⇌ PS + etanolaminë • PI (fosfatidilinozitoli): CDP-DAG + inozitol • PIP₂ → IP₃ + DAG (mesazherë të dytë, fosfolipaza C)", "r": true}, {"c": 2, "t": "Biosinteza e sfingolipideve – skema", "d": "Palmitoil-KoA + serinë → 3-ketosfinganinë (PLP) → sfinganinë → seramid (+ acil-KoA) → sfingomielinë (seramid + fosfokolinë nga lecitina) • seramid + UDP-glukozë/galaktozë → cerebrozide (glukozil/galaktozil-seramid) • + NANA → gangliozide • galaktozil-seramid + PAPS → sulfatide", "r": true}, {"c": 2, "t": "Sfingolipidozat (lipidozat) – tabela", "d": "Niemann–Pick: mungon sfingomielinaza • Gaucher: β-glukocerebrosidaza • Tay–Sachs: heksozaminidaza A (GM₂) • Fabry: α-galaktozidaza A • Krabbe: galaktocerebrosidaza • leukodistrofia metakromatike: arilsulfataza A • Farber: seramidaza • akumulim lizozomal, dëmtim nervor, hepatosplenomegali", "r": false}, {"c": 2, "t": "Surfaktanti pulmonar", "d": "Dipalmitoil-lecitinë (DPPC) – ul tensionin sipërfaqësor në alveola • mungesa te prematurët (L/S < 2) → sindroma e ankthit respirator • stimulohet nga kortikosteroidet", "r": true}, {"c": 2, "t": "Biosinteza e kolesterolit – vendi dhe etapat", "d": "Mëlçi (kryesisht), zorra, korteks adrenal, gonada; citozol + ER • 1) Acetil-KoA → HMG-KoA • 2) HMG-KoA → mevalonat (HMG-KoA reduktaza; NADPH) – hapi kufizues • 3) mevalonat → izopentenil-PP (5C) • 4) → geranil-PP (10C) → farnezil-PP (15C) • 5) 2 farnezil-PP → skualen (30C) • 6) skualen → lanosterol → kolesterol (27C) • 18 acetil-KoA + 36 ATP + 16 NADPH", "r": true}, {"c": 2, "t": "Rregullimi i HMG-KoA reduktazës", "d": "Inhibohet nga kolesteroli (feedback), mevalonati, fosforilimi (AMPK, glukagon) • aktivizohet nga insulina, T₃ • induktohet SREBP kur kolesteroli ↓ • barnat: statinat (lovastatin, simvastatin, atorvastatin) – inhibitorë konkurrues", "r": false}, {"c": 2, "t": "Fati i kolesterolit në organizëm", "d": "Acide biliare (mëlçi: 7α-hidroksilaza – hapi kufizues) • hormone steroide (kortizol, aldosteron, estrogjen, testosteron) • vit. D₃ (7-dehidrokolesterol) • përbërës i membranave • eliminim me biliare (neutrale/acide) • kolesterol i lirë dhe ester", "r": false}, {"c": 2, "t": "Biosinteza e acideve biliare", "d": "Kolesterol → 7α-hidroksikolesterol (7α-hidroksilaza, citokrom P450, vit. C) → acid kolik dhe kenodeoksikolik (primarë) • konjugim me glicinë/taurinë → glikokolat, taurokolat • në zorrë baktëret → deoksikolat, litokolat (sekondarë) • qarkullimi enterohepatik • fondi ~ 3–5 g • kolestiramina lidh acidet biliare", "r": true}, {"c": 2, "t": "Roli i kolesterolit dhe LDL në aterosklerozë", "d": "LDL i oksiduar → makrofagë → qeliza shkumëzore → pllaka ateromatoze • LDL ↑ dhe HDL ↓ → rrezik më i madh • faktorë rreziku: hiperkolesterolemi, hipertension, duhan, diabet, obezitet", "r": true}, {"c": 2, "t": "Rregullimi i metabolizmit të lipideve", "d": "Insulina: lipogjenezë ↑, lipolizë ↓ (frenon HSL, aktivizon LPL, acetil-KoA karboksilazë) • Glukagon/adrenalina/GH/kortizol: lipolizë ↑, ketogjenezë ↑ • Malonil-KoA frenon CPT-I (s'ka β-oksidim gjatë sintezës) • Leptina: ul oreksin dhe rrit shpenzimin e energjisë • Sindroma metabolike", "r": false}, {"c": 2, "t": "Pse AY nuk mund të shndërrohen në glukozë (në njeri)?", "d": "Reaksioni PDH (piruvat → acetil-KoA) është i parevertueshëm • acetil-KoA hyn në Krebs, por humbet dy karbone si CO₂ → s'ka neto oksalacetat • vetëm glicerol dhe AY me numër tek (propionil-KoA → sukcinil-KoA) japin glukozë", "r": true}, {"c": 2, "t": "Pyetje e gjerë (provim): β-oksidimi i palmitatit – përshkrim i plotë", "d": "Aktivizimi (citozol) → karnitina (CPT-I, translokaza, CPT-II) → 4 reaksione (dehidrogjenim FAD, hidratim, dehidrogjenim NAD, tiolizë) → 7 cikle → 8 acetil-KoA → Krebs → bilanci 129 ATP (klasik)/106 ATP (modern) → rregullimi (malonil-KoA, insulina) → patologjia (ketoza, mungesa e karnitinës)", "r": true}, {"c": 2, "t": "Pyetje e gjerë (provim): Krahasimi β-oksidim vs sintezë e AY", "d": "Vendi: mitokondri vs citozol • bartësi: KoA vs ACP • koenzimat: FAD/NAD⁺ vs NADPH • njësia e dy karboneve: acetil-KoA (u largua) vs malonil-KoA (u shtua) • aktivizim: insulina frenon β-oksidimin dhe stimulon sintezën • malonil-KoA frenon CPT-I", "r": false}, {"c": 2, "t": "Pyetje e gjerë (provim): Pse lipidet japin më shumë energji për gram se glucidet?", "d": "Lipidet kanë më shumë H të reduktuar për C (më pak të oksiduara) → më shumë NADH/FADH₂ • 1 g yndyrë ≈ 9,3 kcal vs glucide/proteinë ≈ 4,1 kcal • depozitohen anhidër (s'lidhin ujë)", "r": true}, {"c": 2, "t": "Rëndësia biologjike e lipideve", "d": "Burim energjie (9,3 kcal/g) • depozitë (TG) • membranat (fosfolipide, kolesterol) • izolim termik • hormone steroide, vit. liposolubile, prostaglandina • transport (lipoproteina) • sinjalizim (PIP₂, seramid)", "r": false}, {"c": 3, "t": "Roli i proteinave në organizëm", "d": "Plastik (ndërtimor), enzimat, hormonet (insulina), transport (hemoglobina, albumina), mbrojtës (imunoglobulinat), kontraktues (aktina, miozina), pH/presion onkotik, rezervë të pakta • burim energjie 4,1 kcal/g", "r": false}, {"c": 3, "t": "Bilanci i azotit", "d": "Ekuilibër = N i marrë = N i dalë • Pozitiv: rritje, shtatzëni, rikuperim, hormone anabolike • Negativ: agjërim, sëmundje të rënda, djegie, mungesë aminoacidesh esenciale • 1 g N ≈ 6,25 g proteinë • N del me urë (80–90%), NH₄⁺, kreatininë, acid urik", "r": false}, {"c": 3, "t": "Minimumi proteinor dhe nevoja ditore", "d": "Minimumi proteinor (bilanc N zero me dietë pa proteina të tjera): ≈ 30–45 g/ditë • norma optimale ≈ 0,8–1 g/kg peshë (80–100 g/ditë) • fëmijët, shtatzënat, ata që ushtrohen: më shumë", "r": false}, {"c": 3, "t": "Aminoacidet esenciale dhe vlera biologjike e proteinave", "d": "Esencialë: Val, Leu, Ile, Lys, Met, Thr, Phe, Trp (+ His, Arg tek fëmijët) • Proteinat e plota (vezë, qumësht, mish) – të gjithë esencialët; jo të plota (zeinë: s'ka Trp, Lys; xhelatinë: s'ka Trp) • Vlera biologjike = % e N të proteinës së thithur që mbahet", "r": false}, {"c": 3, "t": "Tretja e proteinave në stomak", "d": "HCl (pH 1,5–2): denaturon proteinat, aktivizon pepsinogjenin → pepsinë (autokatalitike) • pepsina hidrolizon pranë aminoacideve aromatike/hidrofobike • renina (kimozina) – të sapolindur, koagulon kazeinën • gastrina stimulon sekretimin", "r": true}, {"c": 3, "t": "Tretja e proteinave në zorrën e hollë", "d": "Enteropeptidaza aktivizon tripsinogjenin → tripsinë → aktivizon kimotripsinogjen, proelastazë, prokarboksipeptidazë • tripsina: lidhje pas Lys/Arg • kimotripsina: pas Phe/Tyr/Trp • elastaza: aminoacide të vegjël • karboksipeptidazat A,B (nga C-terminali) • aminopeptidazat, dipeptidazat (mukoza) → aminoacide të lira", "r": true}, {"c": 3, "t": "Thithja e aminoacideve", "d": "Transport aktiv i varur nga Na⁺ (sisteme specifike: neutrale, bazike, acidike, Gly/Pro) • cikli γ-glutamil (Meister) • edhe di- dhe tripeptide (PepT1) • në venën porta → mëlçi • defekte: cistinuria (cistinë, Lys, Arg, Orn në urinë – gurë renalë), Hartnup (neutralet; Trp → pellagra-lik)", "r": true}, {"c": 3, "t": "Putrifikimi i proteinave në zorrën e trashë", "d": "Flora bakteriale zbërthen aminoacidet e patretura: dekarboksilim → amine (kadaverinë, putrescinë, histaminë); Trp → indol, skatol; Tyr → fenol, krezol; Cys → H₂S, metilmerkaptan; Orn → NH₃ • detoksikim në mëlçi: sulfatim (PAPS) → indoksilsulfat (indikan) në urinë; glukuronim • indikani ↑ në urinë = putrefaksion i shtuar", "r": true}, {"c": 3, "t": "Rrugët e metabolizmit të aminoacideve", "d": "Katabolizmi: dekarboksilim → amine, dezaminim → NH₃ + α-ketoacid, transaminim • skeleti C → Krebs, glukozë (glukoplastikë), ketone (ketoplastikë) • Anabolizmi: aminoacide fakultative; peptide, amine biogjene, kreatinë, hem, nukleotide", "r": true}, {"c": 3, "t": "Dekarboksilimi i aminoacideve – reaksioni dhe shembuj", "d": "R–CH(NH₂)–COOH → R–CH₂–NH₂ + CO₂ (dekarboksilaza, koenzimë PLP) • His → histaminë • Glu → GABA • 5-OH-Trp → serotoninë • DOPA → dopaminë • Cys → taurinë • Orn → putrescinë • Ser → etanolaminë • Tyr → tiraminë • degradimi i aminave: MAO, diamino oksidaza", "r": true}, {"c": 3, "t": "Dezaminimi i aminoacideve – llojet", "d": "1) Oksidativ: L-glutamat DH (NAD⁺/NADP⁺): glutamat + NAD⁺ + H₂O ⇌ α-KG + NH₄⁺ + NADH – më i rëndësishmi; L-aminoacid oksidaza (FMN), D-aminoacid oksidaza (FAD) • 2) Jooksidativ: Ser/Thr dehidrataza → piruvat/α-ketobutirat + NH₃; histidaza → urokaninë + NH₃ • 3) Hidrolitik: glutaminaza, asparaginaza • 4) Intramolekular", "r": true}, {"c": 3, "t": "Transaminimi i aminoacideve", "d": "Aminoacid₁ + α-ketoacid₂ ⇌ α-ketoacid₁ + aminoacid₂ (aminotransferaza, PLP ⇌ PMP) • ALT: Ala + α-KG ⇌ Pir + Glu • AST: Asp + α-KG ⇌ OAA + Glu • të kthyeshme • bashkon katabolizmin e aminoacideve me glutamatin • transdezaminim: transaminim + dezaminim i glutamatit", "r": true}, {"c": 3, "t": "Transporti i amoniakut në gjak", "d": "NH₃ është toksik (tru) • Glutamina: glutamat + NH₃ + ATP → glutaminë (glutamin sintetaza; tru, muskuj) → mëlçi/veshka: glutaminaza → glutamat + NH₃ • Cikli glukozë-alaninë (muskuj → mëlçi): piruvat + Glu → Ala • NH₃ i veshkës ekskretohet si NH₄⁺ (rregullon pH) • mëlçia → urë", "r": true}, {"c": 3, "t": "Hiperamonemia – shkaqet dhe pasojat", "d": "Insuficiencë hepatike, ciroza (koma hepatike), defekte të ciklit të ureas, shunt portokaval • NH₃ shteron α-KG → Krebs ↓ → ATP ↓ në tru; glutamina ↑ → edemë cerebrale • simptoma: letargji, tremor, konfuzion, koma • terapi: dietë pa proteina, laktulozë, neomicinë, arginin", "r": true}, {"c": 3, "t": "Cikli i ureas (Krebs–Henseleit) – 5 reaksionet", "d": "1) NH₃ + CO₂ + 2 ATP → karbamoil-fosfat (karbamoil-P sintetaza I, mitokondri; aktivizohet nga N-acetilglutamati) • 2) karbamoil-P + ornitinë → citrulinë (ornitin transkarbamilaza, mitokondri) • 3) citrulinë + aspartat + ATP → argininosukcinat + AMP + PPi (argininosukcinat sintetaza, citozol) • 4) argininosukcinat → arginin + fumarat (argininosukcinat liaza) • 5) arginin + H₂O → urë + ornitinë (arginaza)", "r": true}, {"c": 3, "t": "Cikli i ureas – bilanci dhe lidhja me Krebsin", "d": "CO₂ + NH₃ + Asp + 3 ATP → urë + fumarat + 2 ADP + AMP + 2 Pi + PPi (4 lidhje makroergjike) • azotet e ureas: 1 nga NH₃ (CPS I) dhe 1 nga aspartati • fumarati → Krebs • vendi: mëlçi (mitokondri + citozol) • rregullimi: N-acetilglutamat, dieta e pasur me proteina e induktoi enzimat", "r": true}, {"c": 3, "t": "Defektet e ciklit të ureas", "d": "Hiperammonemia tip I: mungesa e CPS I • Tip II: mungesa e OTC (më e shpeshta, X-lidhur) • Citrulinemia: argininosukcinat sintetaza • Argininosukcinaturia: argininosukcinat liaza • Argininemia: arginaza • dietë me proteina të pakta, benzoat/fenilacetat, arginin", "r": false}, {"c": 3, "t": "Ureja në gjak dhe azoti rezidual", "d": "Ureja ≈ 2,5–8,3 mmol/l • ↑ në insuficiencë renale, dehidratim, dietë e pasur me proteina • ↓ në insuficiencë hepatike • azoti rezidual (NPN): urë, acid urik, kreatininë, aminoacide, NH₃ • kreatinina – tregues më i mirë i funksionit renal", "r": false}, {"c": 3, "t": "Aminoacidet që shndërrohen në α-ketoglutarat", "d": "Glutamat, glutaminë, prolinë, arginin, histidinë (nga glutamati) • hyjnë në Krebs si α-KG → glukoplastikë", "r": true}, {"c": 3, "t": "Aminoacidet që shndërrohen në oksalacetat", "d": "Aspartat dhe asparaginë (asparaginaza → Asp; transaminim → OAA) • glukoplastikë", "r": true}, {"c": 3, "t": "Aminoacidet që shndërrohen në sukcinil-KoA", "d": "Val, Ile, Met, Thr (përmes propionil-KoA → metilmalonil-KoA → sukcinil-KoA; B12, biotinë) • glukoplastikë", "r": true}, {"c": 3, "t": "Aminoacidet që shndërrohen në fumarat", "d": "Phe, Tyr (Phe → Tyr → hidroksifenilpiruvat → homogentizat → maleilacetoacetat → fumarat + acetoacetat) • glukoplastikë + ketoplastikë", "r": true}, {"c": 3, "t": "Aminoacidet që shndërrohen në acetil-KoA", "d": "Drejtpërdrejt: Leu, Lys, Trp (pjesërisht), Ile • përmes piruvatit: Ala, Ser, Gly, Cys, Thr, Trp • përmes acetoacetil-KoA: Leu, Lys, Phe, Tyr, Trp • ketoplastikë të pastër: Leu dhe Lys • të dyja: Ile, Phe, Tyr, Trp, Thr", "r": false}, {"c": 3, "t": "Aminoacidet glukoplastikë dhe ketoplastikë", "d": "Glukoplastikë: japin piruvat ose ndërmjetës të Krebsit → glukozë (Ala, Gly, Ser, Cys, Asp, Asn, Glu, Gln, Pro, Arg, His, Val, Met, Thr) • Ketoplastikë: acetil-KoA/acetoacetat (Leu, Lys) • të dyja: Ile, Phe, Tyr, Trp, Thr", "r": true}, {"c": 3, "t": "Fenilketonuria (PKU)", "d": "Defekt i fenilalanin hidroksilazës (Phe → Tyr; BH₄, NADPH) → Phe ↑, fenilpiruvat, fenilacetat, fenillaktat në urinë (erë miu) → prapambetje mendore, hipopigmentim • diagnozë e hershme (Guthrie, tandem MS) • dietë pa Phe; Tyr bëhet esencial", "r": true}, {"c": 3, "t": "Defekte të tjera të metabolizmit të aminoacideve", "d": "Albinizmi: tirozinaza • Alkaptonuria: homogentizat oksidaza → urinë e errët, artrit okronotik • Sëmundja e urinës me erë shurupi panje (MSUD): dehidrogjenaza e α-ketoacideve me zinxhir degëzuar (Val, Leu, Ile); tiaminë • Homocistinuria: cistation β-sintaza; B6 • Histidinemia: histidaza • Tirozinemia • Cistinuria", "r": true}, {"c": 3, "t": "Biosinteza e aminoacideve fakultative – përmbledhje", "d": "Glu: α-KG + NH₄⁺ (glutamat DH) • Gln: Glu + NH₃ + ATP (glutamin sintetaza) • Pro: nga Glu • Ala: piruvat + Glu (ALT) • Asp: OAA + Glu (AST) • Asn: Asp + Gln + ATP (asparagin sintetaza) • Ser: nga 3-fosfoglicerati • Gly: Ser → Gly (serinë hidroksimetiltransferaza, THF, PLP) • Tyr: Phe → Tyr • Cys: Met + Ser → cistationinë → Cys (B6) • Arg: cikli i ureas", "r": true}, {"c": 3, "t": "Aminoacidet esencialë – sinteza (te bakteret/bimët)", "d": "Njeriu s'i sintetizon: Val, Leu, Ile, Lys, Met, Thr, Phe, Trp (+ His, Arg për fëmijë) • sinteza bakteriale: Thr, Met, Lys nga aspartati; Val, Leu nga piruvati; Ile nga Thr; Phe, Trp nga shikimati • Cys s'është esencial vetëm nëse ka Met", "r": false}, {"c": 3, "t": "Glutationi (GSH) – sinteza dhe roli", "d": "γ-Glutamil-cisteinil-glicinë • sinteza: Glu + Cys + ATP → γ-Glu-Cys (γ-glutamilcistein sintetaza) → + Gly + ATP → GSH (GSH sintetaza) • 2 GSH + H₂O₂ → GSSG + 2 H₂O (glutation peroksidaza, Se) • GSSG + NADPH → 2 GSH (glutation reduktaza) • mbrojtje nga oksidimi, detoksikim (konjugim), transport aminoacidesh", "r": true}, {"c": 3, "t": "Sinteza e kreatinës dhe kreatininës", "d": "Arg + Gly → guanidinoacetat + Orn (transamidinaza, veshka) • + SAM → kreatinë (guanidinoacetat metiltransferaza, mëlçi) • kreatinë + ATP ⇌ kreatin-fosfat (CK; rezervë energjetike në muskuj) • kreatin-fosfat → kreatininë (jo-enzimatik, spontan) → urinë (≈ proporcional me masën muskulore)", "r": true}, {"c": 3, "t": "GABA – sinteza dhe roli", "d": "Glutamat → γ-aminobutirat (GABA) + CO₂ (glutamat dekarboksilaza, PLP) • neurotransmetuesi kryesor frenues i SNQ • mungesa e B6 → konvulsione • GABA transaminazë → sukcinat semialdehid → Krebs (GABA shunt)", "r": true}, {"c": 3, "t": "Amine biogjene të rëndësishme", "d": "Histamina (His) – alergji, sekretim gastrik • Serotonina (5-HT, nga Trp) – humor, gjumë • Melatonina • Katekolaminat: Tyr → DOPA (tirozin hidroksilaza, BH₄, hapi kufizues) → dopaminë → norepinefrinë (dopamin-β-hidroksilaza, vit. C, Cu) → epinefrinë (PNMT, SAM) • poliaminat: spermidinë, spermine (nga Orn + SAM)", "r": true}, {"c": 3, "t": "Katabolizmi i katekolaminave", "d": "COMT (catechol-O-metiltransferaza) dhe MAO → acid vanilmandelik (VMA) dhe acid homovanilik në urinë • VMA ↑ në feokromocitomë, neuroblastomë", "r": true}, {"c": 3, "t": "Metabolizmi i nukleoproteideve – përmbledhje", "d": "Nukleoproteinat = proteinë (histone) + acid nukleik • tretja → nukleotide (nukleaza) → nukleozide (nukleotidaza) → baza azotike + pentozë (fosforilaza) • katabolizmi i purinave → acid urik; i pirimidinave → β-alaninë, β-aminoizobutirat, NH₃, CO₂ • sinteza de novo dhe rruga shpëtuese (salvage)", "r": true}, {"c": 3, "t": "Katabolizmi i nukleotideve purine → acid urik", "d": "AMP → IMP → inozinë → hipoksantinë → ksantinë → acid urik (ksantin oksidaza) • GMP → guanozinë → guaninë → ksantinë → acid urik • në njeri produkt final = acid urik (në kafshë: alantoinë) • norma në serum: ~ 150–420 μmol/l", "r": true}, {"c": 3, "t": "Gutta (hiperuricemia) dhe sëmundjet e purinave", "d": "Gutta: acid urik ↑ → kristale urate në nyje, veshka (gurë) • terapi: allopurinoli (inhibitor i ksantin oksidazës), uricosurike (probenecid) • Lesch–Nyhan: mungesa e HGPRT (X-lidhur) → gutë + vetëdëmtim • ADA e munguar → SCID (imunodeficiencë)", "r": true}, {"c": 3, "t": "Biosinteza e nukleotideve purine – skema", "d": "Riboz-5-P + ATP → PRPP (PRPP sintetaza) • PRPP + glutaminë → 5-fosforibozilamine (glutamin-PRPP amidotransferaza – hapi kufizues; inhibohet nga AMP, GMP, IMP) → … → IMP (10 hapa) → AMP (+ Asp, GTP) ose GMP (XMP, + Gln, ATP) • origjina e atomeve të unazës purinike: Gly, Gln (2), Asp, CO₂, N¹⁰-formil-THF (2)", "r": true}, {"c": 3, "t": "Rruga e shpëtimit të purinave (salvage)", "d": "Hipoksantinë/guaninë + PRPP → IMP/GMP (HGPRT); adeninë + PRPP → AMP (APRT) • kursen energji • defekti i HGPRT → Lesch–Nyhan", "r": true}, {"c": 3, "t": "Biosinteza e nukleotideve pirimidine", "d": "Citozol: glutaminë + CO₂ + 2 ATP → karbamoil-P (CPS II, ndryshe nga CPS I) • + Asp → karbamoil-aspartat (ATC-aza; kufizuese e bakterieve) → dihidroorotat → orotat → + PRPP → OMP → UMP (orotat fosforiboziltransferaza; UMP sintaza) • UMP → UDP → UTP → CTP (CTP sintetaza, Gln) • orotaciduria – defekt i UMP sintazës", "r": true}, {"c": 3, "t": "Biosinteza e dezoksiribonukleotideve", "d": "Ribonukleotid reduktaza: NDP → dNDP (tioredoksina, NADPH) • dTMP: dUMP + N⁵,N¹⁰-metilen-THF → dTMP + DHF (timidilat sintaza) • DHF → THF (dihidrofolat reduktaza) • inhibitorë: metotreksati (DHFR), 5-fluorouracili (timidilat sintaza), hidroksiurea (ribonukleotid reduktaza)", "r": true}, {"c": 3, "t": "Kromoproteidet – tipet", "d": "Proteina me grup prostetik të ngjyrosur: hemoglobina, mioglobina, citokromet, katalaza, flavoproteinat, rodopsina, hemocianina • hemoglobina = globinë + 4 hem (Fe²⁺)", "r": false}, {"c": 3, "t": "Hemoglobinat normale dhe anormale", "d": "HbA₁ α₂β₂ (~97%) • HbA₂ α₂δ₂ • HbF α₂γ₂ (fetale, afinitet më i lartë për O₂) • HbS: Glu6 → Val në β (drepanocitozë) • HbC • talasemitë: defekt sinteze e vargjeve α ose β • HbA₁c: glikuar • karboksiHb (CO), metHb (Fe³⁺)", "r": true}, {"c": 3, "t": "Katabolizmi i hemoglobinës → bilirubinë", "d": "Eritrocite të vjetër (120 ditë) → sistemi retikuloendotelial: hemoglobinë → hem + globinë • hem → biliverdinë + Fe + CO (hem oksigjenaza, NADPH, O₂) • biliverdinë → bilirubinë (biliverdin reduktaza, NADPH) – e lirë, indirekte, e pazgjidhshme në ujë, lidhet me albuminën • në mëlçi: + UDP-glukuronat → bilirubin mono/diglukuronid (UDP-glukuronil transferaza) – direkte, e tretshme → biliare → zorrë → urobilinogjen → stercobilinë (jashtëqitje) • pjesë riabsorbohet → urinë: urobilinë", "r": true}, {"c": 3, "t": "Llojet e verdhëzës (ikterit)", "d": "Prehepatike (hemolitike): bilirubina indirekte ↑, urobilinogjen ↑ në urinë, s'ka bilirubinë në urinë • Hepatike (hepatocelulare): të dyja ↑, urinë e errët • Posthepatike (obstruktive): bilirubina direkte ↑, bilirubinë në urinë, urobilinogjen ↓/mungon, jashtëqitje akolike (të bardha), ALP/γ-GT ↑ • Verdhëza e të porsalindurve: UDP-GT e papjekur • Gilbert, Crigler–Najjar (UDP-GT ↓), Dubin–Johnson", "r": false}, {"c": 3, "t": "Biosinteza e hemit", "d": "Sukcinil-KoA + Gly → δ-aminolevulinat (ALA sintaza, PLP; mitokondri; hapi kufizues; inhibohet nga hemi) → 2 ALA → porfobilinogjen (ALA dehidrataza; inhibohet nga plumbi) → uroporfirinogjen III → koproporfirinogjen III → protoporfirinë IX → + Fe²⁺ → hem (ferrokelataza; Pb gjithashtu) • eritrocite, mëlçi", "r": true}, {"c": 3, "t": "Porfiritë", "d": "Defekte të enzimave të sintezës së hemit → akumulim i porfirinave/prekursorëve • porfiria akute intermitente: porfobilinogjen deaminaza → dhimbje barku, neuropati, urinë që errësohet në dritë • porfiria kutane tarda: uroporfirinogjen dekarboksilaza → fotosensibilitet • helmimi me plumb: ALA dehidrataza, ferrokelataza → ALA ↑ në urinë", "r": true}, {"c": 3, "t": "Replikimi i ADN-së", "d": "Gjysmëkonservativ • ADN polimeraza (5'→3', kërkon fillesë ARN të sintetizuar nga primaza) • helikaza hap spiralen, topoizomerazat • vargu i vazhdueshëm (leading) dhe i vonuar (lagging, fragmente Okazaki) • ADN ligaza lidh fragmentet • korrigjim (3'→5' ekzonukleazë) • prej origjinës së replikimit në të dy drejtimet", "r": true}, {"c": 3, "t": "Transkriptimi", "d": "ADN → ARN me ARN polimerazën (varet nga ADN-ja, 5'→3', s'kërkon fillesë) • promotori, faktori σ (prokariote), faktorët e transkriptimit (eukariote) • mARN, tARN, rARN • eukariote: post-transkriptim: kapa 5', poli-A 3', spliceozoma heq intronet • varg kodues dhe matricë (template)", "r": true}, {"c": 3, "t": "Kodi gjenetik", "d": "Tripletë (kodon 3 baza) • 64 kodone: 61 për aminoacide, 3 stop (UAA, UAG, UGA) • AUG = fillim (Met) • i degjeneruar (shumë kodone për një aminoacid), pa mbivendosje, pothuajse universal • antikodoni i tARN çiftëzohet me kodonin e mARN", "r": false}, {"c": 3, "t": "Translatimi (biosinteza e proteinave) – etapat", "d": "1) Aktivizimi: aminoacid + ATP + tARN → aminoacil-tARN (aminoacil-tARN sintetaza; 2 lidhje makroergjike) • 2) Iniciimi: ribozomi + mARN + Met-tARN (fMet te prokariotet) + faktorët IF • 3) Elongimi: hyrje e aminoacil-tARN në vendin A, peptidil transferaza formon lidhjen peptidike, translokimi (EF-G/EF-2, GTP) • 4) Terminimi: kodon stop + faktorët çlirues (RF) • 4 lidhje makroergjike për një lidhje peptidike", "r": true}, {"c": 3, "t": "Inhibitorët e sintezës së proteinave dhe ARN", "d": "Streptomicina, gentamicina (30S), tetraciklina (30S – lidhje aminoacil-tARN), kloramfenikoli (50S, peptidil transferaza), eritromicina (50S, translokim), puromicina (përfundon vargun), toksina difterike (EF-2 eukariotik), cikloheksimidi (eukariote), rifampicina (ARN polimeraza prokariote), α-amanitina (ARN pol II)", "r": false}, {"c": 3, "t": "Rregullimi i biosintezës së proteinave (operoni lac)", "d": "Jacob–Monod: gjene strukturore (lacZ, lacY, lacA), promotor, operator, gjen rregullues (represor) • pa laktozë: represori lidhet me operatorin → s'ka transkriptim • laktoza (alolaktoza) = induktor → lidhet me represorin → transkriptim • glukoza ↑ → cAMP ↓ → CAP s'aktivizon (represion katabolik)", "r": true}, {"c": 3, "t": "Mutacionet – llojet", "d": "Pikë: zëvendësim (misense, nonsense, silent), delecion/insercion (frameshift) • pasojat: sëmundje (HbS, PKU, fibroza cistike) • mutagjenët: rrezatim, kimikate, UV • riparim: eksizioni i nukleotideve, mismatch", "r": false}, {"c": 3, "t": "Pyetje e gjerë (provim): Katabolizmi i aminoacideve – skema", "d": "Dekarboksilim (amine) • Transaminim (α-KG ⇌ glutamat) • Dezaminim oksidativ i glutamatit (GDH) → NH₄⁺ + α-KG • NH₃ → glutaminë/alaninë → mëlçi → cikli i ureas → urë (veshka) • skeleti C: → piruvat, acetil-KoA, α-KG, sukcinil-KoA, fumarat, oksalacetat → Krebs/glukozë/ketone • përmendni sëmundjet (PKU, MSUD, alkaptonuri, tirozinemi)", "r": true}, {"c": 3, "t": "Pyetje e gjerë (provim): Cikli i ureas – përmbledhje", "d": "Ku: mëlçi, mitokondri + citozol • Pse: eliminon NH₃ toksik • 5 enzima, 1 enzimë rregulluese (CPS I, aktivizuar nga N-acetilglutamati) • bilanci: 3 ATP (4 lidhje makroergjike) • lidhja me Krebsin (fumarat) dhe aspartatin • defektet dhe hiperamonemia • urë në urinë ≈ 25–30 g/ditë", "r": false}, {"c": 3, "t": "Pyetje e gjerë (provim): Si shkon NH₃ nga indet në urë?", "d": "Në inde: aminoacidet → glutamat (transaminim) → NH₃ (GDH) ose glutaminë (glutamin sintetaza, tru/muskuj) • në muskuj: alaninë (cikli glukozë-alaninë) • gjak → mëlçi: Gln → Glu + NH₃ (glutaminaza); Ala → piruvat + Glu • NH₃ + CO₂ → karbamoil-P (CPS I) → cikli i ureas • veshka: glutaminaza → NH₄⁺ në urinë (acidozë)", "r": true}, {"c": 3, "t": "Pse fenilketonuria dëmton trurin?", "d": "Phe e tepërt dhe metabolitët (fenilpiruvat) pengojnë transportin e aminoacideve në tru, sintezën e neurotransmetuesve (Tyr, Trp ↓ → dopaminë, serotoninë ↓) dhe mielinizimin → prapambetje mendore e pakthyeshme në fëmijë pa dietë", "r": true}, {"c": 3, "t": "Cilat aminoacide japin koenzima/vitamina te njeriu?", "d": "Trp → niacinë (NAD⁺; 60 mg Trp ≈ 1 mg niacinë) • Cys → taurinë • Gly + Succ-KoA → hem • Glu, Cys, Gly → glutation • Arg → NO (NO sintaza), kreatinë, urë • Tyr → katekolamine, tiroksinë, melaninë", "r": true}];
+const CH=["Enzimat","Karbohidratet","Lipidet","Proteinat"];
+const TIPS=[
+"Klasat: <b>OTHLIL</b> = Oksidoreduktaza, Transferaza, Hidrolaza, Liaza, Izomeraza, Ligaza. Inhibimi: konkurrues → Km↑ Vmax=; jokonkurrues → Km= Vmax↓; akonkurrues → të dyja ↓. Koenzimat: lidhi me vitaminat (B1→TPP, B2→FAD, PP→NAD, B6→PLP, H→biotinë).",
+"Glikoliza ka 3 hapa të parevertueshëm: <b>HK, PFK-1, PK</b> – glukoneogjeneza i anashkalon me <b>G6P-azë, F-1,6-bisfosfatazë, piruvat karboksilazë + PEP karboksikinazë</b>. Krebsi: Citrat → Izocitrat → α-KG → Sukcinil-KoA → Sukcinat → Fumarat → Malat → Oksalacetat.",
+"β-oksidimi: <b>FAD – ujë – NAD – KoA</b> (dehidrogjenim, hidratim, dehidrogjenim, tiolizë). Sinteza e AY në citozol (NADPH, malonil-KoA), oksidimi në mitokondri (karnitina). Malonil-KoA frenon CPT-I – kështu s'ndodhin njëkohësisht.",
+"Cikli i ureas: <b>Orn → Cit → Argininosukcinat → Arg → Orn + Urë</b>. Fillon me karbamoil-P (mitokondri), aspartati jep N-in e dytë, fumarati lidhet me Krebsin. Ketoplastikë të pastër: <b>Leu, Lys</b>."];
+const DAYS=[["Dita 1 · Enzimat",0],["Dita 2 · Karbohidratet",1],["Dita 3 · Lipidet",2],["Dita 4 · Proteinat",3],["Dita 5 · Përsëritje e përgjithshme",-1]];
+let S={k:{},d:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem('bk1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('bk1',JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ids=k=>D.map((c,i)=>i).filter(i=>k==='all'||(k==='r'?D[i].r:k==='wrong'?S.k[i]===0:k==='new'?S.k[i]===undefined:D[i].c==k));
+const li=d=>'<ul>'+d.split(' • ').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+let V='plan',deck=[],ix=0,fl=false,dk='0',qz=null;
+function go(v){V=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));({plan,cards,quiz,ref})[v]();}
+function plan(){const done=Object.keys(S.d).length;let h='<div class="p"><b>'+done+' / 5 ditë të përfunduara</b><div class="bar"><i style="width:'+done*20+'%"></i></div><span class="sm">Rregulli: 25–30 kartela në ditë, pastaj kuiz. Kartelat që i gabon kthehen te "Për përsëritje". Dita 5 merr automatikisht kartelat e gabuara.</span></div>';
+DAYS.forEach((x,n)=>{const c=x[1],all=c<0?D.length:ids(c).length,kn=(c<0?D.map((_,i)=>i):ids(c)).filter(i=>S.k[i]===1).length;
+h+='<div class="p day"><input type="checkbox" aria-label="Kryer" '+(S.d[n]?'checked':'')+' data-d="'+n+'"><div style="flex:1"><h3>'+x[0]+'</h3><div class="tip">'+(c<0?'Mësoji përsëri kartelat e gabuara, bëj kuiz të përzier dhe lexo reaksionet te "Kërko / reaksione".':TIPS[c])+'</div><div class="bar"><i style="width:'+(all?kn/all*100:0)+'%"></i></div><span class="sm">'+kn+' / '+all+' të mësuara</span> &nbsp;<button class="go" data-go="'+c+'">Fillo kartelat</button> <button class="b" data-q="'+c+'">Kuiz</button></div></div>'});
+h+='<p class="sm">Ruhet automatikisht në shfletuesin tënd.</p>';$('#m').innerHTML=h;
+document.querySelectorAll('[data-d]').forEach(e=>e.onchange=()=>{e.checked?S.d[e.dataset.d]=1:delete S.d[e.dataset.d];save();plan()});
+document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{const c=+e.dataset.go;dk=c<0?'wrong':String(c);if(c<0&&!ids('wrong').length)dk='all';start()});
+document.querySelectorAll('[data-q]').forEach(e=>e.onclick=()=>{qpool=e.dataset.q<0?'all':e.dataset.q;newQ()})}
+let qpool='all';
+function start(){deck=sh(ids(dk));ix=0;fl=false;go('cards')}
+function cards(){if(!deck.length)deck=ids(dk);const opts=[['all','Të gjitha'],...CH.map((n,i)=>[String(i),n]),['r','Vetëm reaksione'],['wrong','Për përsëritje (gabime)'],['new','Ende pa parë']];
+let h='<div class="row"><select id="dk" aria-label="Grupi">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===dk?' selected':'')+'>'+o[1]+' ('+ids(o[0]).length+')</option>').join('')+'</select><button class="b" id="shf">Përziji</button></div>';
+if(!deck.length){h+='<div class="p">Nuk ka kartela në këtë grup.</div>';$('#m').innerHTML=h;bind();return}
+const i=deck[ix],c=D[i];h+='<div class="bar"><i style="width:'+((ix+1)/deck.length*100)+'%"></i></div><div class="sm">'+(ix+1)+' / '+deck.length+' · '+CH[c.c]+'</div>';
+h+='<div class="card" id="cd" tabindex="0" role="button" aria-label="Kthe kartelën">'+(fl?'<div class="chip">Përgjigje</div>'+li(c.d):'<div class="t">'+esc(c.t)+'</div><div class="h">Kliko ose shtyp hapësirën për përgjigjen</div>')+'</div>';
+h+='<div class="act"><button class="n" id="nn">Nuk e di</button><button class="y" id="yy">E di</button></div><div class="row" style="margin-top:10px"><button class="b" id="pv">←</button><button class="b" id="nx">→</button><span class="sm">Tastet: hapësirë, ← →, N, D</span></div>';
+$('#m').innerHTML=h;bind()}
+function bind(){const q=s=>document.querySelector(s);
+q('#dk').onchange=e=>{dk=e.target.value;start()};q('#shf').onclick=()=>{deck=sh(deck.length?deck:ids(dk));ix=0;fl=false;cards()};
+if(!q('#cd'))return;q('#cd').onclick=()=>{fl=!fl;cards()};q('#nx').onclick=()=>mv(1);q('#pv').onclick=()=>mv(-1);q('#yy').onclick=()=>mk(1);q('#nn').onclick=()=>mk(0)}
+const mv=d=>{ix=(ix+d+deck.length)%deck.length;fl=false;cards()};
+const mk=v=>{S.k[deck[ix]]=v;save();mv(1)};
+document.addEventListener('keydown',e=>{if(V!=='cards'||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
+if(k===' '||k==='enter'){e.preventDefault();fl=!fl;cards()}else if(k==='arrowright')mv(1);else if(k==='arrowleft')mv(-1);else if(k==='d')mk(1);else if(k==='n')mk(0)});
+function newQ(){const p=ids(qpool).filter(i=>!D[i].t.startsWith('Pyetje e gjerë'));qz={q:sh(p).slice(0,10),n:0,s:0,p,w:[],a:null};go('quiz')}
+function quiz(){if(!qz){const o='<select id="qp">'+[['all','Të gjitha kapitujt'],...CH.map((n,i)=>[String(i),n])].map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select>';
+$('#m').innerHTML='<div class="p"><b>Kuiz me 10 pyetje</b><p class="sm">Të jepet fillimi i përgjigjes; zgjidh cila temë i përshtatet. Gabimet shkojnë te "Për përsëritje".</p><div class="row">'+o+'<button class="go" id="qs">Fillo</button></div></div>';
+$('#qs').onclick=()=>{qpool=$('#qp').value;newQ()};return}
+if(qz.n>=qz.q.length){$('#m').innerHTML='<div class="p"><h3 style="margin:0">Rezultati: '+qz.s+' / '+qz.q.length+'</h3>'+(qz.w.length?'<p>Për t\'i përsëritur:</p><ul>'+qz.w.map(i=>'<li>'+esc(D[i].t)+'</li>').join('')+'</ul>':'<p>Të gjitha të sakta!</p>')+'<button class="go" id="again">Kuiz i ri</button></div>';$('#again').onclick=()=>{qz=null;quiz()};return}
+const i=qz.q[qz.n],c=D[i],txt=c.d.split(' • ')[0].slice(0,230),ot=sh([i,...sh(qz.p.filter(x=>x!==i&&D[x].c===c.c)).slice(0,3)]);
+$('#m').innerHTML='<div class="sm">Pyetja '+(qz.n+1)+' / '+qz.q.length+' · rezultati '+qz.s+'</div><div class="q">“'+esc(txt)+(c.d.length>230?'…':'')+'”</div><div id="os">'+ot.map(x=>'<button class="opt" data-x="'+x+'">'+esc(D[x].t)+'</button>').join('')+'</div><div id="fb"></div>';
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(qz.a!==null)return;const x=+b.dataset.x;qz.a=x;const ok=x===i;
+document.querySelectorAll('.opt').forEach(o=>{if(+o.dataset.x===i)o.classList.add('ok')});if(!ok)b.classList.add('no');
+S.k[i]=ok?1:0;save();if(ok)qz.s++;else qz.w.push(i);
+$('#fb').innerHTML='<div class="p" style="margin-top:10px">'+li(c.d)+'<button class="go" id="nq" style="margin-top:8px">Vazhdo</button></div>';$('#nq').onclick=()=>{qz.n++;qz.a=null;quiz()}})}
+function ref(){$('#m').innerHTML='<div class="row"><input type="search" id="sq" placeholder="Kërko (p.sh. glikoliza, NADPH, urë)" aria-label="Kërko"><select id="sc"><option value="all">Të gjitha</option>'+CH.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select><label><input type="checkbox" id="sr"> vetëm reaksione</label></div><div id="rl"></div>';
+const f=()=>{const q=$('#sq').value.toLowerCase(),c=$('#sc').value,r=$('#sr').checked;const l=D.filter(x=>(c==='all'||x.c==c)&&(!r||x.r)&&(x.t+' '+x.d).toLowerCase().includes(q));
+$('#rl').innerHTML='<div class="sm">'+l.length+' rezultate</div>'+l.slice(0,80).map(x=>'<details><summary>'+esc(x.t)+'</summary>'+li(x.d)+'</details>').join('')};
+['sq','sc','sr'].forEach(id=>$('#'+id).oninput=f);f()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));go('plan');
+</script></body></html>
