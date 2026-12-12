@@ -3,470 +3,548 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biokimia e Mjekësisë - Përsëritje 5-Ditore (A. Osmani)</title>
+    <title>Biokimia e Mjekësisë (A. Osmani) — Platformë e Detajuar Përsëritjeje</title>
     <style>
         :root {
-            --primary: #0f4c81;
-            --primary-light: #1e6cb3;
-            --accent: #00a896;
-            --bg: #f4f7fa;
+            --primary: #0f3d68;
+            --primary-light: #1d5fa3;
+            --accent: #0d9488;
+            --accent-light: #ccfbf1;
+            --bg: #f1f5f9;
             --card: #ffffff;
-            --text: #1e293b;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --success: #10b981;
-            --danger: #ef4444;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #cbd5e1;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 50px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.65; padding-bottom: 60px; }
 
         header {
-            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            background: linear-gradient(135deg, var(--primary), #1e40af);
             color: white;
-            padding: 25px 20px;
+            padding: 28px 20px;
             text-align: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(15, 61, 104, 0.2);
         }
-        header h1 { font-size: 1.6rem; margin-bottom: 5px; }
-        header p { font-size: 0.9rem; opacity: 0.9; }
+        header h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; }
+        header p { font-size: 0.95rem; opacity: 0.9; margin-top: 4px; }
 
-        .container { max-width: 900px; margin: 20px auto; padding: 0 15px; }
+        .container { max-width: 1050px; margin: 22px auto; padding: 0 16px; }
 
-        /* Day Selector */
-        .days-nav {
+        /* Navigation Days */
+        .days-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .day-card-btn {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .day-card-btn strong { display: block; font-size: 0.95rem; color: var(--primary); }
+        .day-card-btn span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+        .day-card-btn small { display: inline-block; margin-top: 5px; font-size: 0.7rem; background: #e2e8f0; padding: 2px 7px; border-radius: 10px; color: var(--text); font-weight: 600; }
+        .day-card-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(15, 61, 104, 0.25);
+        }
+        .day-card-btn.active strong { color: #ffffff; }
+        .day-card-btn.active span { color: #cbd5e1; }
+        .day-card-btn.active small { background: var(--accent); color: white; }
+
+        /* Stats & Search Bar */
+        .toolbar {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .progress-info { flex: 1; min-width: 240px; }
+        .progress-top { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
+        .bar-bg { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.35s ease; }
+
+        .search-box {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            min-width: 240px;
+        }
+
+        /* Tabs */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
             gap: 8px;
             margin-bottom: 20px;
         }
-        .day-btn {
-            background: var(--card);
-            border: 2px solid var(--border);
-            padding: 10px 5px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-            text-align: center;
-        }
-        .day-btn span { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
-        .day-btn.active { border-color: var(--primary); background: var(--primary); color: white; }
-        .day-btn.active span { color: #cbd5e1; }
-
-        /* Mode Tabs */
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
         .tab-btn {
-            flex: 1;
-            min-width: 120px;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
+            padding: 12px 10px;
+            border: 1px solid var(--border);
             background: var(--card);
-            font-weight: 600;
-            color: var(--text);
-            cursor: pointer;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            transition: 0.2s;
-        }
-        .tab-btn.active { background: var(--accent); color: white; }
-
-        /* Progress Bar */
-        .progress-wrap {
-            background: var(--card);
-            padding: 15px;
             border-radius: 10px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--text);
         }
-        .progress-header { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; }
-        .progress-bar { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
-        .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
+        .tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        /* Subtopic Filter Pills */
+        .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+        .pill {
+            padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border);
+            background: white; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--muted);
+        }
+        .pill.active { background: var(--primary); color: white; border-color: var(--primary); }
 
         /* Flashcard 3D */
-        .flashcard-container { perspective: 1000px; height: 310px; margin-bottom: 15px; cursor: pointer; }
-        .flashcard {
+        .fc-wrapper { perspective: 1200px; height: 350px; margin-bottom: 16px; cursor: pointer; }
+        .fc-inner {
             width: 100%; height: 100%; position: relative;
-            transition: transform 0.6s; transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
         }
-        .flashcard.flipped { transform: rotateY(180deg); }
-        .card-face {
+        .fc-inner.flipped { transform: rotateY(180deg); }
+        .fc-face {
             position: absolute; width: 100%; height: 100%;
             backface-visibility: hidden;
             background: var(--card);
-            border-radius: 15px;
-            padding: 30px;
+            border-radius: 16px;
+            padding: 35px 30px;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             text-align: center;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
             border: 1px solid var(--border);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            overflow-y: auto;
         }
-        .card-back { transform: rotateY(180deg); background: #f8fafc; border-color: var(--accent); }
-        .card-tag {
-            position: absolute; top: 15px; left: 20px;
-            font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-            color: var(--primary); background: #e0f2fe; padding: 4px 10px; border-radius: 20px;
+        .fc-back { transform: rotateY(180deg); background: #f8fafc; border: 2px solid var(--accent); }
+        .fc-badge {
+            position: absolute; top: 16px; left: 20px;
+            background: #e0f2fe; color: var(--primary);
+            padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;
         }
-        .card-hint { position: absolute; bottom: 15px; font-size: 0.78rem; color: var(--muted); }
-        .card-question { font-size: 1.25rem; font-weight: 700; color: var(--text); }
-        .card-answer { font-size: 1.05rem; color: var(--text); }
+        .fc-status-dot {
+            position: absolute; top: 18px; right: 20px;
+            font-size: 0.78rem; font-weight: 700;
+        }
+        .fc-q-text { font-size: 1.25rem; font-weight: 700; color: var(--text); max-width: 780px; }
+        .fc-a-text { font-size: 1.05rem; color: #1e293b; max-width: 800px; line-height: 1.7; }
+        .fc-footer-hint { position: absolute; bottom: 14px; font-size: 0.78rem; color: var(--muted); }
 
-        .card-controls { display: flex; justify-content: space-between; gap: 10px; }
+        .controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1.3fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
         .btn {
-            padding: 12px 20px; border: none; border-radius: 8px;
-            font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: 0.2s;
+            padding: 13px 14px; border: none; border-radius: 10px;
+            font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s;
         }
-        .btn-prev, .btn-next { background: var(--primary); color: white; flex: 1; }
-        .btn-known { background: var(--success); color: white; flex: 1; }
-        .btn:hover { opacity: 0.9; }
+        .btn-nav { background: var(--primary); color: white; }
+        .btn-hard { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .btn-easy { background: var(--success); color: white; }
+        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
 
-        /* Examples & Summary Cards */
-        .example-card {
-            background: var(--card);
-            border-left: 5px solid var(--primary);
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        /* Deck List View */
+        .deck-item {
+            background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+            padding: 15px 18px; margin-bottom: 10px;
         }
-        .example-card h3 { color: var(--primary); margin-bottom: 8px; font-size: 1.1rem; }
-        .example-badge {
-            display: inline-block; background: #fef3c7; color: #92400e;
-            font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; margin-bottom: 8px;
+        .deck-item-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.78rem; color: var(--primary); font-weight: 700; }
+        .deck-q { font-weight: 700; margin-bottom: 6px; color: var(--text); }
+        .deck-a { font-size: 0.93rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; }
+
+        /* Clinical Examples & Summary Tables */
+        .clinical-card {
+            background: var(--card); border-radius: 12px; padding: 22px;
+            margin-bottom: 16px; border-left: 5px solid var(--primary);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
         }
+        .clinical-card.alert { border-left-color: var(--danger); }
+        .clinical-card.mech { border-left-color: var(--accent); }
+        .c-tag {
+            display: inline-block; font-size: 0.75rem; font-weight: 800;
+            text-transform: uppercase; padding: 3px 9px; border-radius: 6px;
+            background: #e0f2fe; color: var(--primary); margin-bottom: 8px;
+        }
+        .clinical-card h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--text); }
+        .clinical-card p, .clinical-card ul { font-size: 0.95rem; color: #334155; }
+        .clinical-card ul { padding-left: 20px; margin-top: 6px; }
+        .clinical-card li { margin-bottom: 4px; }
+
+        table.bio-table {
+            width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem;
+        }
+        table.bio-table th, table.bio-table td {
+            border: 1px solid var(--border); padding: 10px; text-align: left;
+        }
+        table.bio-table th { background: #f1f5f9; color: var(--primary); font-weight: 700; }
 
         /* Quiz */
-        .quiz-box { background: var(--card); padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
-        .quiz-option {
-            display: block; width: 100%; text-align: left;
-            padding: 14px; margin: 10px 0;
-            border: 2px solid var(--border); border-radius: 8px;
-            background: white; cursor: pointer; font-size: 0.95rem; transition: 0.2s;
+        .quiz-card {
+            background: var(--card); padding: 22px; border-radius: 12px;
+            margin-bottom: 16px; border: 1px solid var(--border);
         }
-        .quiz-option:hover { border-color: var(--primary-light); background: #f8fafc; }
-        .quiz-option.correct { border-color: var(--success); background: #d1fae5; color: #065f46; font-weight: 600; }
-        .quiz-option.wrong { border-color: var(--danger); background: #fee2e2; color: #991b1b; }
-        .quiz-exp { margin-top: 15px; padding: 12px; background: #f1f5f9; border-radius: 8px; font-size: 0.9rem; display: none; }
+        .quiz-opt {
+            display: block; width: 100%; text-align: left; padding: 12px 15px;
+            margin: 8px 0; border: 2px solid var(--border); border-radius: 8px;
+            background: white; cursor: pointer; font-size: 0.94rem; font-weight: 500;
+        }
+        .quiz-opt:hover:not(:disabled) { border-color: var(--primary-light); background: #f8fafc; }
+        .quiz-opt.correct { background: #dcfce7; border-color: var(--success); color: #14532d; font-weight: 700; }
+        .quiz-opt.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+        .quiz-rationale {
+            margin-top: 12px; padding: 12px; background: #f8fafc;
+            border-left: 4px solid var(--accent); font-size: 0.9rem; display: none;
+        }
 
-        /* Export Box */
-        .export-box {
+        /* Export Panel */
+        .export-panel {
             margin-top: 30px; background: var(--card); padding: 20px;
-            border-radius: 10px; border: 1px dashed var(--primary); text-align: center;
+            border-radius: 12px; border: 2px dashed var(--primary-light);
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px;
         }
-        .btn-export { background: #4f46e5; color: white; margin-top: 10px; }
+        .btn-quizlet { background: #4255ff; color: white; }
+        .btn-reset { background: #e2e8f0; color: var(--text); }
 
         .hidden { display: none; }
-        @media (max-width: 600px) {
-            .days-nav { grid-template-columns: repeat(2, 1fr); }
-            .card-question { font-size: 1.05rem; }
+        @media (max-width: 768px) {
+            .days-grid { grid-template-columns: repeat(2, 1fr); }
+            .mode-tabs { grid-template-columns: repeat(2, 1fr); }
+            .controls-row { grid-template-columns: 1fr 1fr; }
+            .fc-wrapper { height: 400px; }
         }
     </style>
 </head>
 <body>
 
 <header>
-    <h1>Biokimia e Mjekësisë — Plan 5-Ditor</h1>
-    <p>Bazuar në tekstin e Prof. dr. Abdyl R. Osmani (UP) • Enzimat, Karbohidratet, Lipidet, Proteinat</p>
+    <h1>Biokimia e Mjekësisë — Përgatitje e Avancuar për Provim</h1>
+    <p>Bazuar në tekstin e Prof. dr. Abdyl R. Osmani (Universiteti i Prishtinës) • 180+ Kartela, Mekanizma & Klinikë</p>
 </header>
 
 <div class="container">
-    <!-- 5-Day Navigation -->
-    <div class="days-nav">
-        <button class="day-btn active" onclick="selectDay(0)">Dita 1<span>Enzimat (Pjesa I)</span></button>
-        <button class="day-btn" onclick="selectDay(1)">Dita 2<span>Enzimat (Klinika)</span></button>
-        <button class="day-btn" onclick="selectDay(2)">Dita 3<span>Karbohidratet</span></button>
-        <button class="day-btn" onclick="selectDay(3)">Dita 4<span>Lipidet</span></button>
-        <button class="day-btn" onclick="selectDay(4)">Dita 5<span>Proteinat & Përsëritje</span></button>
-    </div>
+    <!-- 5 Days Selector -->
+    <div class="days-grid" id="days-nav"></div>
 
-    <!-- Progress -->
-    <div class="progress-wrap">
-        <div class="progress-header">
-            <span id="day-title">Dita 1: Struktura, Koenzimat dhe Kinetika e Enzimave</span>
-            <span id="progress-text">0 / 0 të mësuara</span>
+    <!-- Progress & Search -->
+    <div class="toolbar">
+        <div class="progress-info">
+            <div class="progress-top">
+                <span id="current-day-heading">Dita 1</span>
+                <span id="mastery-counter">0 / 0 të përvetësuara</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="mastery-bar"></div></div>
         </div>
-        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <input type="text" id="search-input" class="search-box" placeholder="🔍 Kërko enzimë, koenzimë, sëmundje..." oninput="handleSearch()">
     </div>
 
     <!-- Mode Tabs -->
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchMode('flashcards')">🗂️ Flashcards</button>
-        <button class="tab-btn" onclick="switchMode('examples')">🩺 Shembuj & Përmbledhje</button>
-        <button class="tab-btn" onclick="switchMode('quiz')">✍️ Testo Veten (Kuiz)</button>
+    <div class="mode-tabs">
+        <button class="tab-btn active" onclick="setMode('flashcards')">🗂️ Flashcards Interaktive</button>
+        <button class="tab-btn" onclick="setMode('list')">📑 Lista e Plotë (Lexim)</button>
+        <button class="tab-btn" onclick="setMode('clinical')">🩺 Mekanizma & Klinikë</button>
+        <button class="tab-btn" onclick="setMode('quiz')">✍️ Test Provimi (Kuiz)</button>
     </div>
 
-    <!-- FLASHCARDS SECTION -->
-    <div id="section-flashcards">
-        <div class="flashcard-container" onclick="flipCard()">
-            <div class="flashcard" id="flashcard">
-                <div class="card-face card-front">
-                    <span class="card-tag" id="card-tag">Kapitulli</span>
-                    <div class="card-question" id="card-q">Pyetja</div>
-                    <span class="card-hint">Kliko kartelën për të parë përgjigjen (ose Space)</span>
+    <!-- Subtopic Filters -->
+    <div class="filter-pills" id="subtopic-pills"></div>
+
+    <!-- VIEW 1: FLASHCARDS -->
+    <div id="view-flashcards">
+        <div class="fc-wrapper" onclick="flipCard()">
+            <div class="fc-inner" id="fc-inner">
+                <div class="fc-face fc-front">
+                    <span class="fc-badge" id="fc-tag">Nënkapitulli</span>
+                    <span class="fc-status-dot" id="fc-status"></span>
+                    <div class="fc-q-text" id="fc-question">Duke ngarkuar...</div>
+                    <span class="fc-footer-hint">Kliko kartelën ose shtyp [Space] për përgjigjen</span>
                 </div>
-                <div class="card-face card-back">
-                    <span class="card-tag">Përgjigjja</span>
-                    <div class="card-answer" id="card-a">Përgjigjja</div>
-                    <span class="card-hint">Kliko për t'u kthyer</span>
+                <div class="fc-face fc-back">
+                    <span class="fc-badge">Përgjigjja e Detajuar</span>
+                    <div class="fc-a-text" id="fc-answer"></div>
+                    <span class="fc-footer-hint">Shigjetat [←] [→] për navigim</span>
                 </div>
             </div>
         </div>
-        <div class="card-controls">
-            <button class="btn btn-prev" onclick="prevCard()">← Mbrapa</button>
-            <button class="btn btn-known" onclick="markKnown()">✓ E di këtë</button>
-            <button class="btn btn-next" onclick="nextCard()">Përpara →</button>
+
+        <div class="controls-row">
+            <button class="btn btn-nav" onclick="stepCard(-1)">← E mëparshmja</button>
+            <button class="btn btn-hard" onclick="markCard('review')">↻ Përsërite përsëri</button>
+            <button class="btn btn-easy" onclick="markCard('known')">✓ E zotëroj (Ruaj)</button>
+            <button class="btn btn-nav" onclick="stepCard(1)">Tjetra →</button>
         </div>
     </div>
 
-    <!-- EXAMPLES SECTION -->
-    <div id="section-examples" class="hidden"></div>
+    <!-- VIEW 2: LIST VIEW -->
+    <div id="view-list" class="hidden"></div>
 
-    <!-- QUIZ SECTION -->
-    <div id="section-quiz" class="hidden"></div>
+    <!-- VIEW 3: CLINICAL & MECHANISMS -->
+    <div id="view-clinical" class="hidden"></div>
 
-    <!-- QUIZLET EXPORT -->
-    <div class="export-box">
-        <h3>Eksporto për Quizlet</h3>
-        <p style="font-size: 0.85rem; color: var(--muted);">Kopjo të gjitha kartelat e ditës aktuale në formatin e gatshëm për <b>Quizlet -> Import</b>.</p>
-        <button class="btn btn-export" onclick="exportToQuizlet()">📋 Kopjo Kartelat për Quizlet</button>
-        <p id="copy-status" style="font-size: 0.85rem; color: var(--success); margin-top: 8px; font-weight: 600;"></p>
+    <!-- VIEW 4: QUIZ -->
+    <div id="view-quiz" class="hidden"></div>
+
+    <!-- EXPORT & TOOLS -->
+    <div class="export-panel">
+        <div>
+            <strong>Eksport direkt në Quizlet ose Anki</strong>
+            <p style="font-size: 0.85rem; color: var(--muted);">Kopjon të gjitha kartelat e ditës së zgjedhur në formatin <code>Pyetje [Tab] Përgjigje</code>.</p>
+            <span id="export-msg" style="font-size: 0.85rem; color: var(--success); font-weight: 700;"></span>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-quizlet" onclick="copyForQuizlet()">📋 Kopjo për Quizlet</button>
+            <button class="btn btn-reset" onclick="resetProgress()">↺ Fshij Progresin</button>
+        </div>
     </div>
 </div>
 
+<script src="data.js"></script>
 <script>
-const studyData = [
-    // DITA 1: ENZIMAT I
-    {
-        title: "Dita 1: Enzimat — Struktura, Koenzimat & Kinetika",
-        cards: [
-            { tag: "Struktura", q: "Çfarë janë Apoenzima, Koenzima dhe Holoenzima?", a: "Apoenzima = pjesa proteinike (termolabile, përcakton specifikën ndaj substratit). Koenzima = pjesa joproteinike (termostabile, përcakton tipin e reaksionit). Së bashku formojnë Holoenzimën aktive." },
-            { tag: "Koenzimat", q: "Cilat janë koenzimat kryesore me natyrë vitaminore (grupi B)?", a: "TPP (Vit. B1 - dekarboksilime), NAD/NADP (Vit. PP - redoks), FMN/FAD (Vit. B2 - dehidrogjenaza), Piridoksal-fosfati/PF (Vit. B6 - transaminaza), Biotina (Vit. H - karboksilaza), KoA (Ac. pantotenik), H4F (Vit. B9), Kobamid koenzimat (Vit. B12)." },
-            { tag: "Kinetika", q: "Çfarë është Konstanta e Michaelis-Mentenit (Km) dhe çfarë tregon?", a: "Km është përqendrimi i substratit [S] në të cilin arrihet gjysma e shpejtësisë maksimale (1/2 Vmax). Sa më e vogël vlera e Km, aq më i madh është afiniteti i enzimës ndaj substratit (p.sh. Heksokinaza ka Km 0.1 mmol/L, Glukokinaza ~10 mmol/L)." },
-            { tag: "Inhibimi", q: "Si ndikojnë inhibitorët Konkurrues, Jokonkurrues dhe Akonkurrues në Km dhe Vmax?", a: "1) Konkurrues: Rrit Km (ul afinitetin), Vmax nuk ndryshon (tejkalohet me shtim substrati). 2) Jokonkurrues: Ul Vmax, Km nuk ndryshon. 3) Akonkurrues: Ul edhe Km edhe Vmax në mënyrë të barabartë." },
-            { tag: "Alosterizmi", q: "Çfarë forme ka lakorja e enzimave alosterike dhe pse?", a: "Ka formë sigmoide (S) për shkak të efektit bashkëkooperativ midis protomerëve (nënnjësive). Efektorët pozitivë e zhvendosin lakoren majtas, kurse inhibitorët alosterikë djathtas." },
-            { tag: "Klasifikimi", q: "Cilat janë 6 klasat kryesore të enzimave sipas IUB (kodi E.C.)?", a: "1. Oksidoreduktazat, 2. Transferazat, 3. Hidrolazat, 4. Liazat (shkëputin grupe johidrolitikisht duke formuar lidhje dyfishe), 5. Izomerazat, 6. Ligazat ose sintetazat (shpenzojnë ATP)." }
-        ],
-        examples: [
-            { badge: "Shembull Kinetik", title: "Glukokinaza vs. Heksokinaza (Tabela 2, fq. 69)", text: "Heksokinaza ka Km = 0.1 mmol/L (afinitet shumë i lartë, punon me shpejtësi maksimale edhe kur glukoza në gjak është e ulët). Glukokinaza e mëlçisë ka Km ≈ 10 mmol/L, prandaj aktivizohet vetëm pas ushqimit kur rritet glikemia, duke shërbyer për sintezën e glikogjenit." },
-            { badge: "Shembull Farmakologjik", title: "Inhibimi Konkurrues: Sulfamidet dhe Malonati", text: "Acidi malonik inhibon konkurruesisht suksinat-dehidrogjenazën për shkak të ngjashmërisë strukturore me suksinatin. Po ashtu, sulfamidet bllokojnë sintezën bakteriale të acidit folik duke konkurruar me acidin paraaminobenzoik (PABA)." },
-            { badge: "Helme & Toksikologji", title: "Inhibimi Ireversibil", text: "Organofosfatet (helme nervore) bllokojnë kovaletisht acetilkolinesterazën. Cianuret dhe CO bllokojnë citokrom-oksidazën (Fe), ndërsa jonet e metaleve të rënda (Hg2+, Pb2+) bllokojnë grupet -SH." }
-        ],
-        quiz: [
-            { q: "Nëse një inhibitor rrit vlerën e Km, por nuk e ndryshon Vmax, çfarë lloj inhibimi kemi?", opts: ["Jokonkurrues", "Konkurrues (kompetitiv)", "Akonkurrues", "Ireversibil"], ans: 1, exp: "Inhibitori konkurrues garon me substratin për qendrën aktive; prandaj duhet më shumë substrat për të arritur 1/2 Vmax (Km rritet), por me tepricë substrati arrihet e njëjta Vmax." },
-            { q: "Cila koenzimë merr pjesë në reaksionet e karboksilimit (p.sh. piruvat karboksilaza)?", opts: ["Piridoksal-fosfati", "Biotina (Vitamina H)", "Tiamin-pirofosfati", "Koenzima Q"], ans: 1, exp: "Biotina lidh CO2 e aktivizuar me ndihmën e ATP dhe e transferon te substrati." }
-        ]
-    },
+let state = {
+    day: 0,
+    mode: 'flashcards',
+    tag: 'Të gjitha',
+    search: '',
+    cardIdx: 0,
+    progress: JSON.parse(localStorage.getItem('osmani_biokimi_v2') || '{}')
+};
 
-    // DITA 2: ENZIMAT II (KLINIKA & IZOENZIMAT)
-    {
-        title: "Dita 2: Enzimat — Izoenzimat dhe Enzimodiagnostika Klinike",
-        cards: [
-            { tag: "Izoenzimat", q: "Çfarë janë izoenzimat dhe si ndahen izoenzimat e LDH?", a: "Janë variante molekulare të të njëjtës enzimë të kushtëzuara gjenetikisht që katalizojnë të njëjtin reaksion, por dallojnë në strukturë dhe lëvizje elektroforetike. LDH është tetramer nga nënnjësitë H (Heart) dhe M (Muscle): LDH1 (H4 - zemër), LDH2 (H3M1), LDH3 (H2M2), LDH4 (H1M3), LDH5 (M4 - muskuj skeletorë & mëlçi)." },
-            { tag: "Diagnostika", q: "Cilat enzima rriten në Infarktin Akut të Miokardit (IAM)?", a: "Kreatin fosfokinaza (izoenzima CPK-MB / CK-MB), Aspartat aminotransferaza (AST / GOT) dhe Laktat dehidrogjenaza (LDH1 / α-HBDH)." },
-            { tag: "Diagnostika", q: "Si diferencohet dëmtimi hepatik nga sëmundjet e kockave përmes enzimave?", a: "Fosfataza alkaline (AP) rritet në të dyja rastet, por në sëmundjet hepatobiliare (kolestazë) rriten njëkohësisht edhe Gama-glutamiltransferaza (γ-GT) dhe 5'-nukleotidaza (5'-NT), të cilat janë normale në patologjitë kockore." },
-            { tag: "Transaminazat", q: "Çfarë katalizojnë AST (GOT) dhe ALT (GPT) dhe cila është koenzima e tyre?", a: "Katalizojnë bartjen e grupit α-aminik te α-ketoglutarati. AST (aspartat -> oksalacetat + glutamat; më e lartë në zemër/mëlçi). ALT (alaninë -> piruvat + glutamat; më specifike për mëlçinë). Koenzima: Piridoksal-fosfati (Vit. B6)." },
-            { tag: "Proenzimat", q: "Si aktivizohet Tripsinogjeni në zorrën e hollë?", a: "Nën veprimin e enterokinazës (enteropeptidazës) zorrore, e cila shkëput një heksapeptid nga ana N-fundore, dhe më pas në mënyrë autokatalitike nga vetë tripsina." }
-        ],
-        examples: [
-            { badge: "Klinikë - Mëlçia", title: "Hepatiti Akut Viral vs. Kolestaza", text: "Në hepatitin akut dominon rritja e transaminazave (sidomos ALT > AST). Në pengesat biliare (kolestazë) rriten ndjeshëm Fosfataza Alkaline (AP), γ-GT dhe 5'-nukleotidaza." },
-            { badge: "Klinikë - Pankreasi", title: "Pankreatiti Akut", text: "Karakterizohet nga rritja e shpejtë e α-amilazës në serum dhe urinë (diastazuria), si dhe rritja e lipazës pankreatike (që mbetet e lartë më gjatë se amilaza)." },
-            { badge: "Klinikë - Prostata", title: "Fosfataza Acide", text: "Ka pH optimal rreth 5.0 dhe gjendet me shumicë në prostatë. Rritja e fraksionit prostatik në serum ka rëndësi diagnostike te karcinoma e prostatës." }
-        ],
-        quiz: [
-            { q: "Cila izoenzimë e LDH është karakteristike për miokardin dhe lëviz më shpejt kah anoda?", opts: ["LDH5 (M4)", "LDH1 (H4)", "LDH3 (H2M2)", "LDH4 (H1M3)"], ans: 1, exp: "LDH1 përbëhet nga 4 nënnjësi H (Heart), ka ngarkesë më negative dhe lëviz më shpejt drejt anodës." },
-            { q: "Rritja e cilit çift enzimash tregon me siguri origjinë hepatobiliare dhe jo kockore të Fosfatazës Alkaline?", opts: ["Amilaza dhe Lipaza", "γ-GT dhe 5'-nukleotidaza", "CPK dhe Aldolaza", "Pepsina dhe Kimozina"], ans: 1, exp: "γ-GT dhe 5'-NT nuk rriten në sëmundjet e eshtrave, prandaj shërbejnë për diferencim." }
-        ]
-    },
+function getFilteredCards() {
+    const cards = BIOKIMIA_DATA[state.day].cards;
+    return cards.filter((c, originalIdx) => {
+        c._origIdx = originalIdx;
+        const matchTag = state.tag === 'Të gjitha' || c.tag === state.tag;
+        const q = state.search.toLowerCase();
+        const matchSearch = !q || c.q.toLowerCase().includes(q) || c.a.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q);
+        return matchTag && matchSearch;
+    });
+}
 
-    // DITA 3: KARBOHIDRATET
-    {
-        title: "Dita 3: Metabolizmi i Karbohidrateve (Gluçideve)",
-        cards: [
-            { tag: "Glikoliza", q: "Sa është bilanci energjetik neto i Glikolizës Anaerobe dhe Aerobe (deri te piruvati)?", a: "Glikoliza anaerobe (glukoza -> 2 laktate): neto 2 ATP (prodhohen 4, harxhohen 2). Glikoliza aerobe (deri te 2 piruvate): neto 2 ATP + 2 NADH+H+ (që japin 6 ATP në vargun respirator = 8 ATP gjithsej)." },
-            { tag: "Cikli i Krebsit", q: "Sa ATP fitohen nga oksidimi i plotë i 1 molekule Acetil-KoA në Ciklin e Krebsit dhe i 1 molekule Glukoze?", a: "1 Acetil-KoA = 12 ATP (3 NADH x 3 ATP + 1 FADH2 x 2 ATP + 1 GTP). Oksidimi i plotë aerob i 1 molekule glukoze = 38 ATP (ose 36 ATP nëse NADH citoplazmatik futet përmes glicerofosfatit)." },
-            { tag: "Cikli Pentozik", q: "Cilat janë dy produktet kryesore të Ciklit Pentozik dhe ku nuk kryhet ky cikël?", a: "Prodhon: 1) NADPH+H+ (për sintezën e acideve yndyrore, steroideve dhe mbrojtjen antioksiduese në eritrocite) dhe 2) Riboza-5-fosfat (për nukleotide). Nuk kryhet në muskujt skeletorë (mungon G6PD)." },
-            { tag: "Glukoneogjeneza", q: "Cilat janë reaksionet e pakthyeshme të glikolizës që anashkalohen në Glukoneogjenezë?", a: "1) Piruvati -> PEP (anashkalohet nga Piruvat karboksilaza dhe PEP-karboksikinaza). 2) Fruktozo-1,6-difosfati -> Fruktozo-6-P (nga Fruktozo-1,6-difosfataza). 3) Glukozo-6-P -> Glukozë (nga Glukozo-6-fosfataza në mëlçi/veshka)." },
-            { tag: "Glikogjeni", q: "Cilat enzima kryejnë sintezën dhe zbërthimin e glikogjenit?", a: "Glikogjeneza: Glikogjen-sintetaza (lidhjet α-1,4, përdor UDP-glukozën) dhe enzima degëzuese Q (α-1,6). Glikogjenoliza: Glikogjen-fosforilaza (jep glukozo-1-P) dhe enzima çdegëzuese." }
-        ],
-        examples: [
-            { badge: "Patobiokimi - Enzimopati", title: "Galaktozemia e lindur", text: "Shkaktohet nga mungesa e enzimës Galaktozo-1-fosfat uridil-transferaza. Grumbullohet galaktozo-1-fosfati toksik në mëlçi, tru dhe sy (kataraktë), duke shkaktuar hepatomegali dhe prapambetje mendore." },
-            { badge: "Fiziologji - Muskuli vs Mëlçia", title: "Pse muskuli nuk e liron glukozën në gjak?", text: "Sepse në muskujt skeletorë mungon enzima Glukozo-6-fosfataza (fq. 117). Prandaj glikogjeni muskulor përdoret vetëm për nevojat energjetike të vetë muskulit (përmes ciklit të Cori-t kur shndërrohet në laktat)." },
-            { badge: "Rregullimi Hormonal", title: "Insulina vs Glukagoni & Adrenalina", text: "Insulina ul glikeminë (stimulon glukokinazën, glikolizën dhe glikogjenezën). Glukagoni (në mëlçi) dhe Adrenalina (në mëlçi dhe muskuj) aktivizojnë adenilat-ciklazën -> cAMP -> aktivizojnë glikogjen-fosforilazën dhe rrisin glikeminë." }
-        ],
-        quiz: [
-            { q: "Sa molekula ATP përfitohen nga oksidimi i plotë aerob i 1 molekule glukoze (sipas vlerave 3 ATP/NADH dhe 2 ATP/FADH2 në libër)?", opts: ["24 ATP", "32 ATP", "38 ATP", "12 ATP"], ans: 2, exp: "Glikoliza aerobe (8 ATP) + Dekarboksilimi i 2 piruvateve (6 ATP) + 2 Cikle të Krebsit (24 ATP) = 38 ATP." },
-            { q: "Në cilin ind NUK zhvillohet cikli pentozo-fosfatik?", opts: ["Mëlçi", "Eritrocite", "Muskujt skeletorë", "Indi dhjamor"], ans: 2, exp: "Në muskujt skeletorë mungojnë dehidrogjenaza e glukozo-6-fosfatit dhe e acidit 6-fosfoglukonik." }
-        ]
-    },
+function renderDaysNav() {
+    const nav = document.getElementById('days-nav');
+    nav.innerHTML = BIOKIMIA_DATA.map((d, i) => `
+        <button class="day-card-btn ${i === state.day ? 'active' : ''}" onclick="selectDay(${i})">
+            <strong>Dita ${i + 1}</strong>
+            <span>${d.shortTitle}</span>
+            <small>${d.cards.length} kartela</small>
+        </button>
+    `).join('');
+}
 
-    // DITA 4: LIPIDET
-    {
-        title: "Dita 4: Metabolizmi i Lipideve",
-        cards: [
-            { tag: "Beta-Oksidimi", q: "Si futen acidet yndyrore me varg të gjatë në mitokondrie për β-oksidim?", a: "Aktivizohen në citoplazmë në Acil-KoA (me shpenzim të 2 lidhjeve makroergjike: ATP -> AMP + PPi), pastaj transportohen përmes membranës së brendshme mitokondriale me sistemin e Karnitinës (karnitin-aciltransferaza I dhe II)." },
-            { tag: "Bilanci Energjetik", q: "Sa ATP fitohen nga β-oksidimi i plotë i acidit palmitik (C16)?", a: "130 ATP bruto (7 cikle β-oksidimi = 7 FADH2 [14 ATP] + 7 NADH [21 ATP] + 8 Acetil-KoA x 12 ATP [96 ATP] = 131 ATP). Duke zbritur 2 lidhje makroergjike të aktivizimit, neto = 129 ATP." },
-            { tag: "Ketogjeneza", q: "Cilat janë trupat ketonikë, ku sintetizohen dhe pse mëlçia nuk i përdor dot?", a: "Acidi acetoacetik, acidi β-hidroksibuterik dhe acetoni. Sintetizohen në mitokondriet e mëlçisë nga teprica e Acetil-KoA. Mëlçia nuk i shfrytëzon dot sepse i mungon enzima sukcinil-KoA:acetoacetat-KoA transferaza (tioforaza)." },
-            { tag: "Lipogjeneza", q: "Ku kryhet biosinteza e acideve yndyrore, cili është donatori i C2 dhe cila koenzimë reduktuese përdoret?", a: "Kryhet në citoplazmë (kompleksi multienzimatik sintaza e acideve yndyrore me ACP). Enzima rregullatore është Acetil-KoA karboksilaza (me biotinë) që formon Malonil-KoA. Si mjet reduktues shërben NADPH+H+ (nga cikli pentozik)." },
-            { tag: "Kolesteroli & Lipoproteinat", q: "Cila është enzima kyçe rregullatore e sintezës së kolesterolit dhe cilat janë 4 lipoproteinat kryesore?", a: "HMG-KoA reduktaza (redukton HMG-KoA në mevalonat me NADPH). Lipoproteinat: Hilomikronet (transportojnë TG ekzogjene), VLDL (TG endogjene), LDL (transporton kolesterolin në inde - 'i keqi'), HDL (kthen kolesterolin nga indet në mëlçi - 'i miri')." }
-        ],
-        examples: [
-            { badge: "Patobiokimi - Diabeti", title: "Ketoacidoza Diabetike", text: "Në mungesë të insulinës rritet lipoliza dhe β-oksidimi në mëlçi. Oksalacetati harxhohet për glukoneogjenezë, ndaj teprica e Acetil-KoA devijon drejt ketogjenezës. Grumbullimi i acideve acetoacetike dhe β-hidroksibuterike shkakton acidozë metabolike dhe erë acetoni në frymëmarrje." },
-            { badge: "Tretja e Lipideve", title: "Roli i Acideve Biliare dhe Lipazës Pankreatike", text: "Acidet biliare (të sintetizuara nga kolesteroli në mëlçi) bëjnë emulsifikimin e yndyrave, duke rritur sipërfaqen e veprimit të lipazës pankreatike (që aktivizohet nga joni Ca2+ dhe kolipaza)." },
-            { badge: "Gjenetikë & Klinikë", title: "Hiperhilomikronemia Familjare", text: "Shkaktohet nga mungesa ose aktiviteti i ulët i lipazës lipoproteinike (enzimë inkretore në endotelin e kapilarëve), duke çuar në rritje ekstreme të hilomikroneve dhe triglicerideve në plazmë." }
-        ],
-        quiz: [
-            { q: "Sa ATP neto fitohen nga oksidimi i plotë i acidit palmitik (16 karbone)?", opts: ["38 ATP", "129 ATP", "146 ATP", "96 ATP"], ans: 1, exp: "7 cikle β-oksidimi (35 ATP) + 8 Acetil-KoA në ciklin e Krebsit (96 ATP) = 131 ATP minus 2 ATP të aktivizimit = 129 ATP neto." },
-            { q: "Cila koenzimë është e domosdoshme për enzimat e biosintezës së acideve yndyrore dhe kolesterolit?", opts: ["NADH+H+", "FADH2", "NADPH+H+", "TPP"], ans: 2, exp: "Proceset anabolike reduktuese (lipogjeneza, steroidogjeneza) shfrytëzojnë NADPH+H+ të prodhuar kryesisht në ciklin pentozik." }
-        ]
-    },
-
-    // DITA 5: PROTEINAT & PËRSËRITJE
-    {
-        title: "Dita 5: Metabolizmi i Proteinave & Përsëritje Finale",
-        cards: [
-            { tag: "Katabolizmi i AA", q: "Cilat janë 3 reaksionet e përgjithshme të katabolizmit të aminoacideve?", a: "1) Transaminimi (bartja e grupit -NH2 te një α-ketoacid me koenzimë PF/Vit. B6). 2) Dezaminimi oksidues (kryesisht i glutamatit nga glutamat-dehidrogjenaza -> α-ketoglutarat + NH3). 3) Dekarboksilimi (formon amina biogjene: histaminë, GABA, serotoninë, tiraminë)." },
-            { tag: "Transporti i NH3", q: "Si transportohet amoniaku (NH3) toksik nga indet periferike dhe muskujt në mëlçi?", a: "1) Nga indet/truri në formë të Glutaminës (sintetizohet nga glutamati + NH3 me ATP përmes glutamin-sintetazës). 2) Nga muskujt në formë të Alaninës (cikli glukozë-alaninë)." },
-            { tag: "Cikli i Uresë", q: "Ku zhvillohet Cikli i Uresë, sa ATP shpenzon dhe cilat enzima janë në mitokondrie vs citoplazmë?", a: "Zhvillohet vetëm në mëlçi. Shpenzon 3 molekula ATP (4 lidhje makroergjike) për 1 molekulë ure. Në mitokondrie: Karbamil-fosfat sintetaza I dhe Ornitin-karbamiltransferaza. Në citoplazmë: Argininosuksinat-sintetaza, Argininosuksinaza dhe Arginaza (e cila jep urenë dhe ornitinën)." },
-            { tag: "Kromoproteidet", q: "Si zbërthehet Hemi deri në Bilirubinë dhe çfarë është Bilirubina Direkte vs Indirekte?", a: "Hemi -> Biliverdinë (hem-oksigjenaza, liron Fe dhe CO) -> Bilirubinë e lirë/indirekte (e patretshme në ujë, lidhet me albuminën). Në mëlçi konjugohet me acidin glukuronik (UDP-glukuronat) në Bilirubinë direkte (e tretshme, ekskretohet në bilë)." },
-            { tag: "Nukleoproteidet", q: "Cili është produkti përfundimtar i katabolizmit të bazave Purine vs Pirimidine?", a: "Purinat (Adenina, Guanina) -> Acidi urik (përmes ksantin-oksidazës me Mo dhe Fe; teprica shkakton Gihtin). Pirimidinat (Citozina, Uracili, Timina) -> β-alaninë ose β-aminoizobutirat, CO2 dhe NH3." }
-        ],
-        examples: [
-            { badge: "Patobiokimi - Enzimopati", title: "Fenilketonuria (PKU)", text: "Shkaktohet nga mungesa e enzimës Fenilalaninë-4-hidroksilaza (që shndërron fenilalaninën në tirozinë). Fenilalanina devijon në acid fenilpiruvik, fenillaktik dhe fenilacetik (që ekskretohen në urinë dhe dëmtojnë sistemin nervor qendror)." },
-            { badge: "Diagnostikë - Ikteret", title: "Diferencimi i Iktereve (Verdhëzës)", text: "1) Ikteri hemolitik: rritet bilirubina indirekte në gjak, urobilinogjeni i lartë në urinë/feces. 2) Ikteri mekanik (obstruktiv): rritet bilirubina direkte në gjak, bilirubinuri në urinë, feces akolik (pa sterkobilinë). 3) Ikteri parenkimatoz: rriten të dyja fraksionet." },
-            { badge: "Peptide Biologjike", title: "Glutationi dhe Kreatina", text: "Glutationi (γ-glutamil-cisteinil-glicinë) mbron qelizat dhe membranën e eritrociteve nga peroksidet (H2O2). Kreatina sintetizohet nga 3 aminoacide: Glicina, Arginina dhe Metionina (SAM)." }
-        ],
-        quiz: [
-            { q: "Sa molekula ATP shpenzohen për sintezën e 1 molekule ure në ciklin e uresë?", opts: ["1 ATP", "2 ATP", "3 ATP (4 lidhje makroergjike)", "6 ATP"], ans: 2, exp: "2 ATP shpenzohen në mitokondrie për sintezën e karbamil-fosfatit dhe 1 ATP (që kalon në AMP + PPi) në citoplazmë te argininosuksinat-sintetaza." },
-            { q: "Cila enzimë katalizon hapin e fundit të ciklit të uresë duke liruar urenë dhe ornitinën?", opts: ["Ureaza", "Arginaza", "Glutaminaza", "Ornitin-dekarboksilaza"], ans: 1, exp: "Arginaza hidrolizon argininën në ornitinë dhe ure (pH optimal 9.8). Ureaza nuk gjendet te gjitarët." }
-        ]
+function renderPills() {
+    const cards = BIOKIMIA_DATA[state.day].cards;
+    const tags = ['Të gjitha', ...new Set(cards.map(c => c.tag))];
+    const container = document.getElementById('subtopic-pills');
+    if (state.mode === 'clinical' || state.mode === 'quiz') {
+        container.classList.add('hidden');
+        return;
     }
-];
+    container.classList.remove('hidden');
+    container.innerHTML = tags.map(t => `
+        <button class="pill ${t === state.tag ? 'active' : ''}" onclick="selectTag('${t}')">${t}</button>
+    `).join('');
+}
 
-let currentDay = 0;
-let currentCard = 0;
-let currentMode = 'flashcards';
-let knownCards = JSON.parse(localStorage.getItem('biokimi_known') || '{}');
+function selectDay(idx) {
+    state.day = idx;
+    state.tag = 'Të gjitha';
+    state.cardIdx = 0;
+    renderAll();
+}
 
-function selectDay(dayIndex) {
-    currentDay = dayIndex;
-    currentCard = 0;
-    document.querySelectorAll('.day-btn').forEach((btn, idx) => {
-        btn.classList.toggle('active', idx === dayIndex);
+function selectTag(tag) {
+    state.tag = tag;
+    state.cardIdx = 0;
+    renderAll();
+}
+
+function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', ['flashcards', 'list', 'clinical', 'quiz'][i] === mode);
+    });
+    ['flashcards', 'list', 'clinical', 'quiz'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== mode);
     });
     renderAll();
 }
 
-function switchMode(mode) {
-    currentMode = mode;
-    document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
-        const modes = ['flashcards', 'examples', 'quiz'];
-        btn.classList.toggle('active', modes[idx] === mode);
-    });
-    document.getElementById('section-flashcards').classList.toggle('hidden', mode !== 'flashcards');
-    document.getElementById('section-examples').classList.toggle('hidden', mode !== 'examples');
-    document.getElementById('section-quiz').classList.toggle('hidden', mode !== 'quiz');
+function handleSearch() {
+    state.search = document.getElementById('search-input').value;
+    state.cardIdx = 0;
     renderAll();
 }
 
-function renderAll() {
-    const day = studyData[currentDay];
-    document.getElementById('day-title').textContent = day.title;
-
-    // Progress
-    const total = day.cards.length;
-    let knownCount = 0;
-    day.cards.forEach((_, i) => {
-        if (knownCards[`${currentDay}-${i}`]) knownCount++;
+function updateProgressUI() {
+    const dayObj = BIOKIMIA_DATA[state.day];
+    document.getElementById('current-day-heading').textContent = dayObj.title;
+    let known = 0;
+    dayObj.cards.forEach((_, idx) => {
+        if (state.progress[`${state.day}-${idx}`] === 'known') known++;
     });
-    document.getElementById('progress-text').textContent = `${knownCount} / ${total} të mësuara`;
-    document.getElementById('progress-fill').style.width = `${(knownCount / total) * 100}%`;
+    const total = dayObj.cards.length;
+    document.getElementById('mastery-counter').textContent = `${known} / ${total} të përvetësuara (${Math.round((known/total)*100)}%)`;
+    document.getElementById('mastery-bar').style.width = `${(known / total) * 100}%`;
+}
 
-    // Flashcard
-    const card = day.cards[currentCard];
-    const fcEl = document.getElementById('flashcard');
-    fcEl.classList.remove('flipped');
-    document.getElementById('card-tag').textContent = `${card.tag} (${currentCard + 1}/${total})`;
-    document.getElementById('card-q').textContent = card.q;
-    document.getElementById('card-a').textContent = card.a;
+function renderFlashcard() {
+    const list = getFilteredCards();
+    const fcInner = document.getElementById('fc-inner');
+    fcInner.classList.remove('flipped');
 
-    // Examples
-    const exContainer = document.getElementById('section-examples');
-    exContainer.innerHTML = day.examples.map(ex => `
-        <div class="example-card">
-            <span class="example-badge">${ex.badge}</span>
-            <h3>${ex.title}</h3>
-            <p>${ex.text}</p>
-        </div>
-    `).join('');
+    if (list.length === 0) {
+        document.getElementById('fc-tag').textContent = 'Pa rezultate';
+        document.getElementById('fc-question').textContent = 'Nuk u gjet asnjë kartelë me këtë filtër.';
+        document.getElementById('fc-answer').textContent = 'Provo një fjalë tjetër kërkimi.';
+        document.getElementById('fc-status').textContent = '';
+        return;
+    }
 
-    // Quiz
-    const qContainer = document.getElementById('section-quiz');
-    qContainer.innerHTML = day.quiz.map((item, qIdx) => `
-        <div class="quiz-box" style="margin-bottom: 15px;">
-            <p style="font-weight: 700; margin-bottom: 10px;">${qIdx + 1}. ${item.q}</p>
-            ${item.opts.map((opt, oIdx) => `
-                <button class="quiz-option" onclick="checkAnswer(this, ${qIdx}, ${oIdx})">${opt}</button>
-            `).join('')}
-            <div class="quiz-exp" id="exp-${qIdx}">💡 <b>Shpjegimi:</b> ${item.exp}</div>
-        </div>
-    `).join('');
+    if (state.cardIdx >= list.length) state.cardIdx = 0;
+    const card = list[state.cardIdx];
+    const st = state.progress[`${state.day}-${card._origIdx}`];
+
+    document.getElementById('fc-tag').textContent = `${card.tag} • Kartela ${state.cardIdx + 1} nga ${list.length}`;
+    document.getElementById('fc-question').innerHTML = card.q;
+    document.getElementById('fc-answer').innerHTML = card.a;
+    document.getElementById('fc-status').innerHTML = st === 'known'
+        ? '<span style="color:var(--success)">✓ E zotëruar</span>'
+        : (st === 'review' ? '<span style="color:var(--warning)">↻ Për përsëritje</span>' : '<span style="color:var(--muted)">• E re</span>');
 }
 
 function flipCard() {
-    document.getElementById('flashcard').classList.toggle('flipped');
+    document.getElementById('fc-inner').classList.toggle('flipped');
 }
 
-function nextCard() {
-    const total = studyData[currentDay].cards.length;
-    currentCard = (currentCard + 1) % total;
-    renderAll();
+function stepCard(dir) {
+    const list = getFilteredCards();
+    if (!list.length) return;
+    state.cardIdx = (state.cardIdx + dir + list.length) % list.length;
+    renderFlashcard();
 }
 
-function prevCard() {
-    const total = studyData[currentDay].cards.length;
-    currentCard = (currentCard - 1 + total) % total;
-    renderAll();
+function markCard(status) {
+    const list = getFilteredCards();
+    if (!list.length) return;
+    const card = list[state.cardIdx];
+    state.progress[`${state.day}-${card._origIdx}`] = status;
+    localStorage.setItem('osmani_biokimi_v2', JSON.stringify(state.progress));
+    updateProgressUI();
+    renderDaysNav();
+    stepCard(1);
 }
 
-function markKnown() {
-    knownCards[`${currentDay}-${currentCard}`] = true;
-    localStorage.setItem('biokimi_known', JSON.stringify(knownCards));
-    nextCard();
+function renderListView() {
+    const list = getFilteredCards();
+    const container = document.getElementById('view-list');
+    container.innerHTML = list.map((c, i) => `
+        <div class="deck-item">
+            <div class="deck-item-header">
+                <span>#${i + 1} • ${c.tag}</span>
+                <span>${state.progress[`${state.day}-${c._origIdx}`] === 'known' ? '✓ E mësuar' : ''}</span>
+            </div>
+            <div class="deck-q">${c.q}</div>
+            <div class="deck-a">${c.a}</div>
+        </div>
+    `).join('');
 }
 
-function checkAnswer(btn, qIdx, oIdx) {
-    const item = studyData[currentDay].quiz[qIdx];
-    const parent = btn.parentElement;
-    const buttons = parent.querySelectorAll('.quiz-option');
-    buttons.forEach((b, idx) => {
+function renderClinicalView() {
+    const items = BIOKIMIA_DATA[state.day].clinical;
+    document.getElementById('view-clinical').innerHTML = items.map(item => `
+        <div class="clinical-card ${item.type || ''}">
+            <span class="c-tag">${item.badge}</span>
+            <h3>${item.title}</h3>
+            <div>${item.content}</div>
+        </div>
+    `).join('');
+}
+
+function renderQuizView() {
+    const questions = BIOKIMIA_DATA[state.day].quiz;
+    document.getElementById('view-quiz').innerHTML = questions.map((q, qIdx) => `
+        <div class="quiz-card">
+            <p style="font-weight:700; margin-bottom:10px; font-size:1.02rem;">${qIdx + 1}. ${q.q}</p>
+            ${q.opts.map((opt, oIdx) => `
+                <button class="quiz-opt" onclick="answerQuiz(this, ${qIdx}, ${oIdx})">${String.fromCharCode(65 + oIdx)}) ${opt}</button>
+            `).join('')}
+            <div class="quiz-rationale" id="rat-${qIdx}"><strong>Shpjegimi Biokimik:</strong> ${q.exp}</div>
+        </div>
+    `).join('');
+}
+
+function answerQuiz(btn, qIdx, oIdx) {
+    const qObj = BIOKIMIA_DATA[state.day].quiz[qIdx];
+    const buttons = btn.parentElement.querySelectorAll('.quiz-opt');
+    buttons.forEach((b, i) => {
         b.disabled = true;
-        if (idx === item.ans) b.classList.add('correct');
-        else if (idx === oIdx) b.classList.add('wrong');
+        if (i === qObj.ans) b.classList.add('correct');
+        else if (i === oIdx) b.classList.add('wrong');
     });
-    document.getElementById(`exp-${qIdx}`).style.display = 'block';
+    document.getElementById(`rat-${qIdx}`).style.display = 'block';
 }
 
-function exportToQuizlet() {
-    const day = studyData[currentDay];
-    const text = day.cards.map(c => `${c.q}\t${c.a}`).join('\n');
-    navigator.clipboard.writeText(text).then(() => {
-        const st = document.getElementById('copy-status');
-        st.textContent = "✓ U kopjua! Shko te Quizlet -> Create -> Import from Word, Excel, Google Docs -> Paste.";
-        setTimeout(() => st.textContent = "", 5000);
+function copyForQuizlet() {
+    const cards = BIOKIMIA_DATA[state.day].cards;
+    const stripHtml = (html) => {
+        let tmp = document.createElement("DIV");
+        tmp.innerHTML = html;
+        return tmp.textContent || tmp.innerText || "";
+    };
+    const formatted = cards.map(c => `${stripHtml(c.q)}\t${stripHtml(c.a)}`).join('\n');
+    navigator.clipboard.writeText(formatted).then(() => {
+        const msg = document.getElementById('export-msg');
+        msg.textContent = `✓ U kopjuan ${cards.length} kartela! Shko te Quizlet -> Create -> Import -> Paste.`;
+        setTimeout(() => msg.textContent = '', 6000);
     });
+}
+
+function resetProgress() {
+    if (confirm('A je i sigurt që dëshiron të fshish progresin e ruajtur?')) {
+        state.progress = {};
+        localStorage.removeItem('osmani_biokimi_v2');
+        renderAll();
+    }
+}
+
+function renderAll() {
+    renderDaysNav();
+    updateProgressUI();
+    renderPills();
+    renderFlashcard();
+    renderListView();
+    renderClinicalView();
+    renderQuizView();
 }
 
 document.addEventListener('keydown', (e) => {
-    if (currentMode !== 'flashcards') return;
+    if (document.activeElement.tagName === 'INPUT' || state.mode !== 'flashcards') return;
     if (e.code === 'Space') { e.preventDefault(); flipCard(); }
-    if (e.code === 'ArrowRight') nextCard();
-    if (e.code === 'ArrowLeft') prevCard();
+    if (e.code === 'ArrowRight') stepCard(1);
+    if (e.code === 'ArrowLeft') stepCard(-1);
 });
 
 renderAll();
